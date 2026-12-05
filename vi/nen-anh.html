@@ -5,7 +5,7 @@
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nén ảnh 100KB, 200KB, 1MB, 2MB online miễn phí | FreeTools Việt</title>
-    <meta name="description" content="Nén ảnh JPG, PNG, WebP theo mục tiêu 100KB, 200KB, 1MB, 2MB hoặc tùy chọn. Xem trước và kiểm tra số byte thực tế. Xử lý ngay trên thiết bị, không tải ảnh lên máy chủ.">
+    <meta name="description" content="Nén ảnh JPG xuống tối đa 100.000 hoặc 200.000 byte để nộp hồ sơ. Kiểm tra kích thước pixel, độ rõ và số byte trước khi lưu. Xử lý trên thiết bị, không tải ảnh lên.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta name="theme-color" content="#0b6b57">
     <link rel="canonical" href="https://vi.freetools.best/nen-anh.html">
@@ -103,7 +103,7 @@
         <section class="tool-intro">
             <div>
                 <p class="eyebrow">Không tải ảnh lên máy chủ</p>
-                <h1>Nén ảnh theo dung lượng bạn cần.</h1>
+                <h1>Nén ảnh xuống 100KB hoặc 200KB</h1>
                 <p class="lead">Chọn mục tiêu 100KB, 200KB, 1MB, 2MB hoặc tùy chọn. Xem trước ảnh JPG, PNG, WebP và kiểm tra dung lượng thực tế trước khi tải xuống.</p>
             </div>
             <div class="trust-note">
@@ -128,10 +128,10 @@
                     <div class="field">
                         <label for="targetPreset">Dung lượng mục tiêu</label>
                         <select id="targetPreset" aria-describedby="targetHelp">
-                            <option value="100kb">Tối đa 100KB</option>
-                            <option value="200kb">Tối đa 200KB</option>
+                            <option value="100kb">Tối đa 100KB (100.000 byte)</option>
+                            <option value="200kb" selected>Tối đa 200KB (200.000 byte)</option>
                             <option value="1mb">Tối đa 1MB</option>
-                            <option value="2mb" selected>Tối đa 2MB</option>
+                            <option value="2mb">Tối đa 2MB</option>
                             <option value="custom">Tùy chọn</option>
                         </select>
                     </div>
@@ -148,15 +148,15 @@
                     <div class="field">
                         <label for="outputFormat">Định dạng đầu ra</label>
                         <select id="outputFormat">
-                            <option value="image/webp" selected>WebP — nhỏ hơn</option>
-                            <option value="image/jpeg">JPG — tương thích rộng</option>
+                            <option value="image/jpeg" selected>JPG — tương thích rộng</option>
+                            <option value="image/webp">WebP — nhỏ hơn</option>
                             <option value="image/png">PNG — giữ độ trong suốt</option>
                         </select>
-                        <small id="formatHint">WebP thường cho tệp nhỏ với chất lượng tốt.</small>
+                        <small id="formatHint">JPG tương thích rộng; vùng trong suốt được thay bằng nền trắng.</small>
                     </div>
                 </div>
 
-                <p class="compressor-note" id="targetHelp">Tùy chọn: 10KB–30MB, hỗ trợ số thập phân. 1KB = 1.024 byte; 1MB = 1.048.576 byte. Nếu nơi nhận tính 100KB = 100.000 byte, hãy chọn mục tiêu thấp hơn, ví dụ 97KB.</p>
+                <p class="compressor-note" id="targetHelp">Mức nhanh 100KB và 200KB giới hạn đúng 100.000 và 200.000 byte. Mức MB và mục Tùy chọn vẫn dùng 1KB = 1.024 byte, 1MB = 1.048.576 byte.</p>
                 <button class="button full-width" id="compressButton" type="button" disabled>Nén ảnh</button>
                 <div class="status" id="statusRegion" role="status" aria-live="polite" data-state="idle">
                     Chọn một ảnh để bắt đầu.
@@ -205,12 +205,18 @@
             <p>Đổi định dạng có thể tạo tệp lớn hơn bản gốc. Ảnh động chỉ được xuất thành ảnh tĩnh khi mã hóa lại; siêu dữ liệu có thể bị loại bỏ. Hãy giữ bản gốc và đọc yêu cầu về định dạng, số byte, kích thước của nơi nhận.</p>
         </article>
 
+        <article class="content-card" aria-labelledby="photo-title">
+            <h2 id="photo-title">Nén ảnh thẻ JPG để nộp hồ sơ</h2>
+            <p>Nếu cổng nhận yêu cầu ảnh JPG không quá 200KB, giữ lựa chọn <strong>JPG</strong> và <strong>200KB</strong>. Với giới hạn 100KB, chọn mức <strong>100KB</strong>. Công cụ kiểm tra số byte, không xác nhận ảnh đã đáp ứng mọi yêu cầu của hồ sơ.</p>
+            <p>Sau khi nén, so sánh chiều rộng và chiều cao trong mục <strong>Kích thước</strong> với hướng dẫn nơi nhận. Ví dụ, nếu yêu cầu lớn hơn 295 × 413 px, cả chiều rộng phải trên 295 và chiều cao phải trên 413. Nếu ảnh bị thu nhỏ dưới mức yêu cầu hoặc chi tiết không còn rõ, đừng nộp kết quả đó. Kiểm tra lại định dạng và tên tệp sau khi lưu.</p>
+        </article>
+
         <article class="content-card" aria-labelledby="example-title">
             <h2 id="example-title">Ví dụ nén ảnh thực tế</h2>
             <p>Đo bằng Chrome 155 trên macOS với ảnh thử tự tạo có chữ và nền nhiều chi tiết (1.600 × 1.000 px):</p>
             <ul>
-                <li><strong>JPG → JPG, mục tiêu 100KB:</strong> 1.183.413 → 101.102 byte; kết quả 800 × 500 px, đạt mục tiêu 102.400 byte.</li>
-                <li><strong>PNG → WebP, mục tiêu 200KB:</strong> 3.762.323 → 199.854 byte; kết quả 866 × 541 px, đạt mục tiêu 204.800 byte.</li>
+                <li><strong>JPG → JPG, mục tiêu 100KB:</strong> Trong phép thử ở mức 102.400 byte, tệp 1.183.413 byte còn 101.102 byte. Kết quả đó vẫn vượt 100.000 byte, nên không đạt mức nhanh 100KB hiện tại.</li>
+                <li><strong>PNG → WebP, mục tiêu 200KB:</strong> Trong phép thử ở mức 204.800 byte, tệp 3.762.323 byte còn 199.854 byte (866 × 541 px), cũng nằm dưới 200.000 byte.</li>
                 <li><strong>PNG → PNG, mục tiêu 100KB:</strong> còn 143.141 byte ở 320 × 200 px, vẫn vượt mục tiêu. Cần chọn định dạng khác hoặc mục tiêu lớn hơn.</li>
             </ul>
             <p>Kết quả thay đổi theo nội dung ảnh, định dạng, trình duyệt và thiết bị. Ảnh có nhiều chi tiết hoặc chữ nhỏ cần kiểm tra kỹ; không có cam kết nén không giảm chất lượng.</p>

@@ -120,9 +120,9 @@ function syncFormatHint() {
 function getTargetBytes() {
   let target;
   if (elements.targetPreset.value === "100kb") {
-    target = parseTargetBytes(100, "KB");
+    target = 100_000;
   } else if (elements.targetPreset.value === "200kb") {
-    target = parseTargetBytes(200, "KB");
+    target = 200_000;
   } else if (elements.targetPreset.value === "1mb") {
     target = parseTargetBytes(1, "MB");
   } else if (elements.targetPreset.value === "2mb") {

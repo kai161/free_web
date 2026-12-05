@@ -7,7 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const base = process.env.COMPRESSOR_URL || 'http://127.0.0.1:8766/nen-anh.html';
 const out = process.env.EVIDENCE_DIR || '/tmp/vi-compressor-evidence';
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }), headless: true });
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
 // Do not send analytics or other requests to external services while testing.
 await context.route('**/*', route => {
@@ -22,7 +22,13 @@ page.on('pageerror', e => errors.push(e.message));
 const results = [];
 const hash = b => createHash('sha256').update(b).digest('hex');
 try {
-  await page.goto(base);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(new URL('/', base).href);
+  await page.getByRole('link', {name:'Nén ảnh 100KB / 200KB'}).click();
+  assert.equal(new URL(page.url()).pathname, new URL(base).pathname);
+  assert.equal(await page.locator('#targetPreset').inputValue(), '200kb');
+  assert.equal(await page.locator('#outputFormat').inputValue(), 'image/jpeg');
+  await page.setViewportSize({ width: 1280, height: 900 });
   // Deterministic generated images: fine texture, colored panels and readable text, no private data.
   async function fixture(name, type, width, height, transparent = false) {
     const bytes = await page.evaluate(async ({ type, width, height, transparent }) => {
@@ -86,7 +92,7 @@ try {
   }
   for (const [file, preset, mime] of [[portrait,'200kb','image/jpeg'],[jpg,'100kb','image/jpeg'],[png,'200kb','image/webp'],[webp,'1mb','image/webp'],[jpg,'2mb','image/jpeg'],[png,'100kb','image/png']]) {
     const r = await run(file, preset, mime);
-    const limit = { '100kb':102400,'200kb':204800,'1mb':1048576,'2mb':2097152 }[preset];
+    const limit = { '100kb':100000,'200kb':200000,'1mb':1048576,'2mb':2097152 }[preset];
     assert.equal(r.state, r.bytes <= limit ? 'success' : 'error');
   }
   const custom = await run(png,'custom','image/jpeg','0.1','MB');
