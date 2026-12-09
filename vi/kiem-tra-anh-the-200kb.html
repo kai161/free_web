@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://vi.freetools.best/kiem-tra-anh-the-200kb.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'">
+<title>Kiểm tra ảnh thẻ 200 KB cho hồ sơ Đại học Sơn Đông (Uy Hải) | FreeTools Việt</title>
+<meta name="description" content="Kiểm tra chính xác dung lượng, định dạng và kích thước ảnh thẻ trước khi nộp hồ sơ khóa tiếng Trung tại Đại học Sơn Đông (Uy Hải).">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172f32;background:#edf5f1;font:1rem/1.6 system-ui,sans-serif}main{max-width:45rem;margin:auto;padding:2.5rem 1rem}article{background:white;border:1px solid #b9c9c5;border-radius:1.2rem;padding:clamp(1rem,4vw,2rem);margin-block:1.25rem}h1,h2{line-height:1.2;margin:.25rem 0 .75rem}h1{font-size:clamp(2rem,6vw,3.2rem)}small{font-weight:800;letter-spacing:.08em;color:#245344}p{margin:.65em 0}a{color:#07574d}input{font:inherit;max-width:100%;margin:.5rem 0 1rem}button{font:inherit;color:#153e36;background:white;border:1px solid #57766d;border-radius:.4rem;padding:.5rem .9rem;cursor:pointer}li{margin:.35rem 0}img{display:block;width:auto;max-width:min(100%,12rem);max-height:16rem;border-radius:.45rem;margin-top:1rem}img[hidden]{display:none}#summary{font-weight:700}#summary[data-state=pass]{color:#075544}#summary[data-state=fail]{color:#9b3421}
+</style>
+</head>
+<body><main>
+<small><a href="https://vi.freetools.best/">FREETOOLS VIỆT</a> · ẢNH HỒ SƠ</small>
+<h1>Kiểm tra ảnh thẻ 200 KB</h1>
+<p>Đối chiếu định dạng, dung lượng chính xác và số pixel trước khi nộp ảnh cho khóa tiếng Trung 2027 tại Đại học Sơn Đông (Uy Hải).</p>
+<article>
+<h2>Chọn ảnh cần kiểm tra</h2>
+<p id="rules">JPG/JPEG hoặc PNG · tối đa 200.000 byte theo ngưỡng kiểm tra của công cụ · rộng hơn 295 px và cao hơn 413 px.</p>
+<label for="photo">Tệp ảnh trên thiết bị</label><br>
+<input id="photo" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*" aria-describedby="rules privacy">
+<button type="button" id="sample">Thử với ảnh mẫu</button>
+<p id="privacy">Ảnh được đọc ngay trên thiết bị, không tải lên máy chủ và không bị sửa đổi.</p>
+<p id="summary" role="status"></p><ul id="checks" hidden></ul><img id="preview" alt="Ảnh đã chọn để tự kiểm tra độ rõ" hidden>
+</article>
+<article>
+<h2>Nếu ảnh chưa đạt</h2>
+<p>Quá dung lượng? Mở <a id="compressor" href="https://vi.freetools.best/nen-anh.html">công cụ nén ảnh</a>, chọn JPG và mức <strong>Tối đa 200KB (200.000 byte)</strong>, rồi kiểm tra lại tệp vừa lưu.</p>
+<p>Thiếu pixel? Quay lại ảnh gốc có độ phân giải cao hơn. Phóng to ảnh nhỏ không làm ảnh rõ hơn.</p>
+<p>Hãy kiểm tra ảnh màu, đúng kiểu ảnh thẻ và khuôn mặt rõ nét. Kết quả chỉ đối chiếu thông số tệp; không đảm bảo hệ thống của trường chấp nhận.</p>
+<p><a href="https://ipo.wh.sdu.edu.cn/cnistudy/info/1004/1862.htm">Đọc yêu cầu trong thông báo chính thức của trường</a>.</p>
+</article>
+</main>
+<script>
+const el=id=>document.getElementById(id), summary=el('summary'), checks=el('checks'), preview=el('preview');
+const fmt=new Intl.NumberFormat('vi-VN');
+const sig=(a,b)=>b.every((v,i)=>a[i]===v);
+let generation=0, previewUrl;
+function drawResult(state,message,rows=[]){
+  summary.dataset.state=state; summary.textContent=message;
+  checks.replaceChildren(...rows.map(row=>{const li=document.createElement('li');li.textContent=row;return li}));
+  checks.hidden=rows.length===0;
+}
+async function inspect(file){
+  const request=++generation;
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}
+  preview.hidden=true; preview.removeAttribute('src');
+  if(!file){drawResult('idle','');return}
+  drawResult('working','Đang kiểm tra…');
+  const sizeOK=file.size<=200000;
+  const bytes='Dung lượng: '+fmt.format(file.size)+' byte · '+(sizeOK?'Đạt':'Vượt 200.000 byte');
+  try{
+    if(file.size>20*1024*1024){if(request===generation)drawResult('fail','Tệp vượt giới hạn kiểm tra 20 MiB.',[bytes]);return}
+    const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
+    if(request!==generation)return;
+    const format=sig(head,[255,216,255])?'JPG':sig(head,[137,80,78,71,13,10,26,10])?'PNG':null;
+    if(!format){drawResult('fail','Định dạng không được hỗ trợ.',[bytes,'Hãy chọn ảnh JPG/JPEG hoặc PNG.']);return}
+    const ext=(file.name.split('.').pop()||'').toLowerCase();
+    const namedCorrectly=format==='JPG'?['jpg','jpeg'].includes(ext):ext==='png';
+    const source=new Blob([file],{type:format==='JPG'?'image/jpeg':'image/png'});
+    const url=URL.createObjectURL(source); let retained=false;
+    try{
+      const decoded=new Image(); decoded.src=url; await decoded.decode();
+      if(request!==generation)return;
+      const w=decoded.naturalWidth,h=decoded.naturalHeight;
+      const pixelsOK=w>295&&h>413, pass=sizeOK&&pixelsOK&&namedCorrectly;
+      drawResult(pass?'pass':'fail',pass?'Đạt các thông số kỹ thuật đã kiểm tra.':'Cần sửa ít nhất một thông số.',[
+        'Định dạng: '+format+' · '+(namedCorrectly?'Đạt':'Đuôi tệp không khớp nội dung ảnh'),
+        bytes,'Kích thước: '+w+' × '+h+' px · '+(pixelsOK?'Đạt':'Cần rộng hơn 295 px và cao hơn 413 px')
+      ]);
+      previewUrl=url; retained=true; preview.src=url; preview.hidden=false;
+    }finally{if(!retained)URL.revokeObjectURL(url)}
+  }catch{if(request===generation)drawResult('fail','Không đọc được ảnh. Hãy thử lưu lại bằng định dạng JPG hoặc PNG.',[bytes])}
+}
+el('photo').addEventListener('change',e=>inspect(e.currentTarget.files[0]));
+el('sample').addEventListener('click',()=>{
+  const id=++generation,c=document.createElement('canvas');c.width=600;c.height=840;
+  const x=c.getContext('2d');x.fillStyle='#f1e9dc';x.fillRect(0,0,600,840);
+  x.fillStyle='#125b58';x.fillRect(70,88,460,570);x.fillStyle='#ffe0af';x.beginPath();x.arc(300,280,110,0,Math.PI*2);x.fill();
+  x.fillStyle='#172f32';x.font='36px system-ui';x.fillText('ẢNH MẪU 600 × 840',70,760);
+  c.toBlob(b=>{if(b&&id===generation){el('photo').value='';inspect(new File([b],'anh-mau.jpg',{type:'image/jpeg'}))}},'image/jpeg',.88)
+});
+</script>
+</body></html>
