@@ -28,6 +28,8 @@
 <article>
 <h2>Nếu ảnh chưa đạt</h2>
 <p>Quá dung lượng? Mở <a id="compressor" href="https://vi.freetools.best/nen-anh.html">công cụ nén ảnh</a>, chọn JPG và mức <strong>Tối đa 200KB (200.000 byte)</strong>, rồi kiểm tra lại tệp vừa lưu.</p>
+<p>Ảnh WebP? Dùng <a href="https://vi.freetools.best/nen-anh.html">công cụ nén ảnh</a> để lưu thành JPG (mặc định 200 KB), rồi kiểm tra lại tệp vừa lưu.</p>
+<p>Ảnh HEIC/HEIF? Xuất một bản sao JPEG hoặc PNG bằng ứng dụng ảnh trên thiết bị, rồi thử lại. Chỉ đổi đuôi tệp không chuyển đổi định dạng.</p>
 <p>Thiếu pixel? Quay lại ảnh gốc có độ phân giải cao hơn. Phóng to ảnh nhỏ không làm ảnh rõ hơn.</p>
 <p>Hãy kiểm tra ảnh màu, đúng kiểu ảnh thẻ và khuôn mặt rõ nét. Kết quả chỉ đối chiếu thông số tệp; không đảm bảo hệ thống của trường chấp nhận.</p>
 <p><a href="https://ipo.wh.sdu.edu.cn/cnistudy/info/1004/1862.htm">Đọc yêu cầu trong thông báo chính thức của trường</a>.</p>
@@ -57,7 +59,8 @@ async function inspect(file){
     if(request!==generation)return;
     const format=sig(head,[255,216,255])?'JPG':sig(head,[137,80,78,71,13,10,26,10])?'PNG':null;
     if(!format){drawResult('fail','Định dạng không được hỗ trợ.',[bytes,'Hãy chọn ảnh JPG/JPEG hoặc PNG.']);return}
-    const ext=(file.name.split('.').pop()||'').toLowerCase();
+    const dot=file.name.lastIndexOf('.');
+    const ext=dot>0?file.name.slice(dot+1).toLowerCase():'';
     const namedCorrectly=format==='JPG'?['jpg','jpeg'].includes(ext):ext==='png';
     const source=new Blob([file],{type:format==='JPG'?'image/jpeg':'image/png'});
     const url=URL.createObjectURL(source); let retained=false;
