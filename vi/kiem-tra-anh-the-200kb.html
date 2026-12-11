@@ -22,12 +22,18 @@
 <label for="photo">Tệp ảnh trên thiết bị</label><br>
 <input id="photo" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/*" aria-describedby="rules privacy">
 <button type="button" id="sample">Thử với ảnh mẫu</button>
-<p id="privacy">Ảnh được đọc ngay trên thiết bị, không tải lên máy chủ và không bị sửa đổi.</p>
+<p id="privacy">Ảnh được đọc ngay trên thiết bị, không tải lên máy chủ. Tệp gốc không bị thay đổi.</p>
 <p id="summary" role="status"></p><ul id="checks" hidden></ul><img id="preview" alt="Ảnh đã chọn để tự kiểm tra độ rõ" hidden>
+<div id="repair" hidden>
+<button type="button" id="generate">Tạo bản JPG tối đa 200 KB</button>
+<p id="repairStatus" role="status"></p>
+<img id="repairPreview" alt="Bản JPG mới để kiểm tra độ rõ" hidden>
+<a id="saveJpg" download="anh-the-200kb.jpg" hidden>Tải bản JPG mới</a>
+</div>
 </article>
 <article>
 <h2>Nếu ảnh chưa đạt</h2>
-<p>Quá dung lượng? Mở <a id="compressor" href="https://vi.freetools.best/nen-anh.html">công cụ nén ảnh</a>, chọn JPG và mức <strong>Tối đa 200KB (200.000 byte)</strong>, rồi kiểm tra lại tệp vừa lưu.</p>
+<p>Quá dung lượng? Tạo bản JPG ngay trên trang này, hoặc mở <a id="compressor" href="https://vi.freetools.best/nen-anh.html">công cụ nén ảnh</a>, chọn JPG và mức <strong>Tối đa 200KB (200.000 byte)</strong>, rồi kiểm tra lại tệp vừa lưu.</p>
 <p>Ảnh WebP? Dùng <a href="https://vi.freetools.best/nen-anh.html">công cụ nén ảnh</a> để lưu thành JPG (mặc định 200 KB), rồi kiểm tra lại tệp vừa lưu.</p>
 <p>Ảnh HEIC/HEIF? Xuất một bản sao JPEG hoặc PNG bằng ứng dụng ảnh trên thiết bị, rồi thử lại. Chỉ đổi đuôi tệp không chuyển đổi định dạng.</p>
 <p>Thiếu pixel? Quay lại ảnh gốc có độ phân giải cao hơn. Phóng to ảnh nhỏ không làm ảnh rõ hơn.</p>
@@ -39,7 +45,64 @@
 const el=id=>document.getElementById(id), summary=el('summary'), checks=el('checks'), preview=el('preview');
 const fmt=new Intl.NumberFormat('vi-VN');
 const sig=(a,b)=>b.every((v,i)=>a[i]===v);
-let generation=0, previewUrl;
+const repair=el('repair'), generate=el('generate'), repairStatus=el('repairStatus'), repairPreview=el('repairPreview'), saveJpg=el('saveJpg');
+const cap=200000,minWidth=296,minHeight=414;
+let generation=0, previewUrl, resultUrl, candidate;
+function clearRepair(){
+  if(resultUrl)URL.revokeObjectURL(resultUrl);
+  resultUrl=null;candidate=null;repair.hidden=true;generate.disabled=false;
+  repairStatus.textContent='';repairPreview.hidden=true;repairPreview.removeAttribute('src');
+  saveJpg.hidden=true;saveJpg.removeAttribute('href');
+}
+const jpeg=(canvas,q)=>new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q));
+generate.addEventListener('click',async()=>{
+  if(!candidate||generate.disabled)return;
+  const token=generation,source=candidate, w=source.naturalWidth,h=source.naturalHeight;
+  const floor=Math.max(minWidth/w,minHeight/h);
+  const initial=Math.min(1,4096/Math.max(w,h),Math.sqrt(5_000_000/(w*h)));
+  const canvas=document.createElement('canvas');
+  generate.disabled=true;repairStatus.textContent='Đang tạo bản JPG trên thiết bị…';
+  try{
+    let best=null;
+    for(let i=0,scale=initial; i<7&&scale+1e-10>=floor;i++){
+      const width=Math.round(w*scale),height=Math.round(h*scale);
+      if(width<minWidth||height<minHeight)break;
+      canvas.width=width;canvas.height=height;
+      const ctx=canvas.getContext('2d',{alpha:false});
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.drawImage(source,0,0,width,height);
+      const hi=await jpeg(canvas,.92);
+      if(token!==generation)return;
+      if(hi?.type!=='image/jpeg')throw new Error('encoder');
+      if(hi.size<=cap){best=hi;break}
+      const low=await jpeg(canvas,.30);
+      if(token!==generation)return;
+      if(low?.type!=='image/jpeg')throw new Error('encoder');
+      if(low.size<=cap){
+        best=low;
+        for(let j=0,lo=.30,hi=.92;j<7;j++){
+          const mid=(lo+hi)/2,b=await jpeg(canvas,mid);
+          if(token!==generation)return;
+          if(b?.type!=='image/jpeg')throw new Error('encoder');
+          if(b.size<=cap){best=b;lo=mid}else hi=mid;
+        }
+        break;
+      }
+      if(scale<=floor+1e-10)break;
+      scale=Math.max(floor,scale*.78);
+    }
+    if(!best){repairStatus.textContent='Không thể tạo JPG trong giới hạn dung lượng mà vẫn đủ pixel. Hãy thử ảnh gốc khác.';return}
+    const url=URL.createObjectURL(best);let retained=false;
+    try{
+      const decoded=new Image();decoded.src=url;await decoded.decode();
+      if(token!==generation)return;
+      if(decoded.naturalWidth<minWidth||decoded.naturalHeight<minHeight||best.size>cap)throw new Error('verify');
+      resultUrl=url;retained=true;repairPreview.src=url;repairPreview.hidden=false;
+      saveJpg.href=url;saveJpg.hidden=false;
+      repairStatus.textContent='JPG · '+fmt.format(best.size)+' byte · '+decoded.naturalWidth+' × '+decoded.naturalHeight+' px. Hãy kiểm tra độ rõ trước khi nộp.';
+    }finally{if(!retained)URL.revokeObjectURL(url)}
+  }catch{if(token===generation)repairStatus.textContent='Không tạo được JPG. Hãy thử ảnh gốc khác.'}
+  finally{canvas.width=canvas.height=0;if(token===generation&&saveJpg.hidden)generate.disabled=false}
+});
 function drawResult(state,message,rows=[]){
   summary.dataset.state=state; summary.textContent=message;
   checks.replaceChildren(...rows.map(row=>{const li=document.createElement('li');li.textContent=row;return li}));
@@ -47,11 +110,12 @@ function drawResult(state,message,rows=[]){
 }
 async function inspect(file){
   const request=++generation;
+  clearRepair();
   if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}
   preview.hidden=true; preview.removeAttribute('src');
   if(!file){drawResult('idle','');return}
   drawResult('working','Đang kiểm tra…');
-  const sizeOK=file.size<=200000;
+  const sizeOK=file.size<=cap;
   const bytes='Dung lượng: '+fmt.format(file.size)+' byte · '+(sizeOK?'Đạt':'Vượt 200.000 byte');
   try{
     if(file.size>20*1024*1024){if(request===generation)drawResult('fail','Tệp vượt giới hạn kiểm tra 20 MiB.',[bytes]);return}
@@ -68,7 +132,8 @@ async function inspect(file){
       const decoded=new Image(); decoded.src=url; await decoded.decode();
       if(request!==generation)return;
       const w=decoded.naturalWidth,h=decoded.naturalHeight;
-      const pixelsOK=w>295&&h>413, pass=sizeOK&&pixelsOK&&namedCorrectly;
+      const pixelsOK=w>=minWidth&&h>=minHeight, pass=sizeOK&&pixelsOK&&namedCorrectly;
+      if(pixelsOK&&!pass){candidate=decoded;repair.hidden=false;}
       drawResult(pass?'pass':'fail',pass?'Đạt các thông số kỹ thuật đã kiểm tra.':'Cần sửa ít nhất một thông số.',[
         'Định dạng: '+format+' · '+(namedCorrectly?'Đạt':'Đuôi tệp không khớp nội dung ảnh'),
         bytes,'Kích thước: '+w+' × '+h+' px · '+(pixelsOK?'Đạt':'Cần rộng hơn 295 px và cao hơn 413 px')
@@ -79,6 +144,7 @@ async function inspect(file){
 }
 el('photo').addEventListener('change',e=>inspect(e.currentTarget.files[0]));
 el('sample').addEventListener('click',()=>{
+  clearRepair();
   const id=++generation,c=document.createElement('canvas');c.width=600;c.height=840;
   const x=c.getContext('2d');x.fillStyle='#f1e9dc';x.fillRect(0,0,600,840);
   x.fillStyle='#125b58';x.fillRect(70,88,460,570);x.fillStyle='#ffe0af';x.beginPath();x.arc(300,280,110,0,Math.PI*2);x.fill();
