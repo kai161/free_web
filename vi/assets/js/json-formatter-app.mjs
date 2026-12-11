@@ -80,6 +80,7 @@ function renderResult(value, actionLabel) {
 }
 
 function applyJsonTransform(transform, actionLabel) {
+  discardResult();
   const inspection = renderValidation();
 
   if (!inspection.valid) {
@@ -87,7 +88,13 @@ function applyJsonTransform(transform, actionLabel) {
     return;
   }
 
-  renderResult(transform(sourceJson.value), actionLabel);
+  try {
+    renderResult(transform(sourceJson.value), actionLabel);
+  } catch (error) {
+    setToolStatus(error?.message === "json_output_too_large"
+      ? "Kết quả vượt giới hạn hiển thị. Hãy thu gọn hoặc chia nhỏ JSON."
+      : "Không thể tạo kết quả JSON.", "error");
+  }
 }
 
 async function copyText(text) {
@@ -150,13 +157,21 @@ function downloadResult() {
   setToolStatus("Đã tạo tệp JSON để tải xuống.", "success");
 }
 
-function clearResult() {
+function discardResult() {
   resultJson.value = "";
   setResultControlsEnabled(false);
+  setToolStatus("JSON gốc sẽ không bị thay đổi.", "idle");
+}
+
+function clearResult() {
+  discardResult();
   setToolStatus("Đã xóa kết quả. JSON gốc vẫn được giữ nguyên.", "idle");
 }
 
+let sourceRevision = 0;
 function loadJsonFile(file) {
+  const revision = ++sourceRevision;
+  discardResult();
   const validation = validateJsonFileMetadata(file);
 
   if (!validation.valid) {
@@ -167,22 +182,29 @@ function loadJsonFile(file) {
   const reader = new FileReader();
 
   reader.onload = () => {
+    if (revision !== sourceRevision) return;
     if (typeof reader.result !== "string") {
       setToolStatus("Không thể đọc tệp JSON này.", "error");
       return;
     }
 
+    discardResult();
     sourceJson.value = reader.result;
     renderValidation();
     setToolStatus(`Đã tải tệp ${file.name}.`, "success");
   };
   reader.onerror = () => {
+    if (revision !== sourceRevision) return;
     setToolStatus("Không thể đọc tệp JSON này.", "error");
   };
   reader.readAsText(file, "utf-8");
 }
 
-sourceJson.addEventListener("input", renderValidation);
+sourceJson.addEventListener("input", () => {
+  sourceRevision += 1;
+  discardResult();
+  renderValidation();
+});
 jsonFileInput.addEventListener("change", () => {
   loadJsonFile(jsonFileInput.files?.[0] ?? null);
   jsonFileInput.value = "";

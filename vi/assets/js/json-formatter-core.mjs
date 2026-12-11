@@ -28,18 +28,16 @@ export function describeJsonType(value) {
 }
 
 export function countJsonNodes(value) {
-  if (Array.isArray(value)) {
-    return 1 + value.reduce((total, item) => total + countJsonNodes(item), 0);
+  let count = 0;
+  const pending = [value];
+  while (pending.length) {
+    const item = pending.pop();
+    count += 1;
+    if (item !== null && typeof item === "object") {
+      for (const key of Object.keys(item)) pending.push(item[key]);
+    }
   }
-
-  if (value !== null && typeof value === "object") {
-    return 1 + Object.values(value).reduce(
-      (total, item) => total + countJsonNodes(item),
-      0,
-    );
-  }
-
-  return 1;
+  return count;
 }
 
 export function positionToLineColumn(source, position) {
@@ -119,16 +117,72 @@ export function inspectJson(source) {
   }
 }
 
+const punctuation = "{}[],:";
+const whitespace = " \t\r\n";
+
+function* sourceTokens(source) {
+  for (let end = 0; end < source.length;) {
+    const start = end;
+    const first = source[end++];
+    if (whitespace.includes(first)) continue;
+    if (first === '"') {
+      while (end < source.length) {
+        const ch = source[end++];
+        if (ch === "\\") end += 1;
+        else if (ch === '"') break;
+      }
+    } else if (!punctuation.includes(first)) {
+      while (end < source.length && !punctuation.includes(source[end]) &&
+          !whitespace.includes(source[end])) end += 1;
+    }
+    yield source.slice(start, end);
+  }
+}
+
+// Validate with the native parser without using its numeric values for the output.
+function transformWhitespace(source, indentation) {
+  parseJson(source);
+  const maxOutputLength = 24 * 1024 * 1024;
+  const output = [];
+  let chunk = "", length = 0, depth = 0, previous = "";
+  const append = text => {
+    length += text.length;
+    if (length > maxOutputLength) throw new RangeError("json_output_too_large");
+    chunk += text;
+    if (chunk.length >= 16384) {
+      output.push(chunk);
+      chunk = "";
+    }
+  };
+  const isOpen = token => token === "{" || token === "[";
+  for (const token of sourceTokens(source)) {
+    const closing = token === "}" || token === "]";
+    if (closing) depth -= 1;
+    if (indentation && ((closing && !isOpen(previous)) ||
+        (!closing && (isOpen(previous) || previous === ",")))) {
+      const spaces = depth * indentation;
+      if (length + spaces >= maxOutputLength) throw new RangeError("json_output_too_large");
+      append("\n" + " ".repeat(spaces));
+    }
+    append(token);
+    if (token === ":" && indentation) append(" ");
+    if (isOpen(token)) depth += 1;
+    previous = token;
+  }
+  output.push(chunk);
+  return output.join("");
+}
+
 export function formatJson(source, indentation = 2) {
   if (!ALLOWED_INDENTATIONS.has(indentation)) {
     throw new RangeError("json_indentation_invalid");
   }
 
-  return JSON.stringify(parseJson(source), null, indentation);
+  return transformWhitespace(source, indentation);
 }
 
 export function minifyJson(source) {
-  return JSON.stringify(parseJson(source));
+  return transformWhitespace(source, 0);
 }
 
 export function validateJsonFileMetadata(file) {
