@@ -34,7 +34,7 @@
 <article>
 <h2>Nếu ảnh chưa đạt</h2>
 <p>Quá dung lượng? Tạo bản JPG ngay trên trang này, hoặc mở <a id="compressor" href="https://vi.freetools.best/nen-anh.html">công cụ nén ảnh</a>, chọn JPG và mức <strong>Tối đa 200KB (200.000 byte)</strong>, rồi kiểm tra lại tệp vừa lưu.</p>
-<p>Ảnh WebP? Dùng <a href="https://vi.freetools.best/nen-anh.html">công cụ nén ảnh</a> để lưu thành JPG (mặc định 200 KB), rồi kiểm tra lại tệp vừa lưu.</p>
+<p>Ảnh WebP không đạt yêu cầu định dạng. Chỉ hỗ trợ chuyển đổi ảnh WebP tĩnh. Nếu trình duyệt đọc được ảnh và ảnh đủ pixel, bạn có thể tạo bản JPG ngay trên trang này.</p>
 <p>Ảnh HEIC/HEIF? Xuất một bản sao JPEG hoặc PNG bằng ứng dụng ảnh trên thiết bị, rồi thử lại. Chỉ đổi đuôi tệp không chuyển đổi định dạng.</p>
 <p>Thiếu pixel? Quay lại ảnh gốc có độ phân giải cao hơn. Phóng to ảnh nhỏ không làm ảnh rõ hơn.</p>
 <p>Hãy kiểm tra ảnh màu, đúng kiểu ảnh thẻ và khuôn mặt rõ nét. Kết quả chỉ đối chiếu thông số tệp; không đảm bảo hệ thống của trường chấp nhận.</p>
@@ -108,6 +108,25 @@ function drawResult(state,message,rows=[]){
   checks.replaceChildren(...rows.map(row=>{const li=document.createElement('li');li.textContent=row;return li}));
   checks.hidden=rows.length===0;
 }
+function isAnimatedWebp(buffer){
+  const view=new DataView(buffer),bytes=new Uint8Array(buffer);
+  const end=view.getUint32(4,true)+8;
+  if(end!==bytes.length||end<20)throw new Error('webp_riff');
+  for(let offset=12;offset<end;){
+    if(end-offset<8)throw new Error('webp_chunk');
+    const type=String.fromCharCode(...bytes.subarray(offset,offset+4));
+    const size=view.getUint32(offset+4,true);
+    const payload=offset+8,next=payload+size+(size%2);
+    if(next>end)throw new Error('webp_length');
+    if(type==='ANIM'||type==='ANMF')return true;
+    if(type==='VP8X'){
+      if(size!==10)throw new Error('webp_flags');
+      if(bytes[payload]&2)return true;
+    }
+    offset=next;
+  }
+  return false;
+}
 async function inspect(file){
   const request=++generation;
   clearRepair();
@@ -119,14 +138,20 @@ async function inspect(file){
   const bytes='Dung lượng: '+fmt.format(file.size)+' byte · '+(sizeOK?'Đạt':'Vượt 200.000 byte');
   try{
     if(file.size>20*1024*1024){if(request===generation)drawResult('fail','Tệp vượt giới hạn kiểm tra 20 MiB.',[bytes]);return}
-    const head=new Uint8Array(await file.slice(0,8).arrayBuffer());
+    const head=new Uint8Array(await file.slice(0,12).arrayBuffer());
     if(request!==generation)return;
-    const format=sig(head,[255,216,255])?'JPG':sig(head,[137,80,78,71,13,10,26,10])?'PNG':null;
+    const isWebp=sig(head,[82,73,70,70])&&sig(head.subarray(8),[87,69,66,80]);
+    const format=sig(head,[255,216,255])?'JPG':sig(head,[137,80,78,71,13,10,26,10])?'PNG':isWebp?'WebP':null;
     if(!format){drawResult('fail','Định dạng không được hỗ trợ.',[bytes,'Hãy chọn ảnh JPG/JPEG hoặc PNG.']);return}
+    if(format==='WebP'){
+      const animated=isAnimatedWebp(await file.arrayBuffer());
+      if(request!==generation)return;
+      if(animated){drawResult('fail','Ảnh WebP động không được hỗ trợ.',[bytes,'Hãy chọn ảnh tĩnh gốc để tạo ảnh thẻ JPG.']);return}
+    }
     const dot=file.name.lastIndexOf('.');
     const ext=dot>0?file.name.slice(dot+1).toLowerCase():'';
-    const namedCorrectly=format==='JPG'?['jpg','jpeg'].includes(ext):ext==='png';
-    const source=new Blob([file],{type:format==='JPG'?'image/jpeg':'image/png'});
+    const namedCorrectly=format==='JPG'?['jpg','jpeg'].includes(ext):format==='PNG'&&ext==='png';
+    const source=new Blob([file],{type:format==='JPG'?'image/jpeg':format==='PNG'?'image/png':'image/webp'});
     const url=URL.createObjectURL(source); let retained=false;
     try{
       const decoded=new Image(); decoded.src=url; await decoded.decode();
@@ -135,7 +160,7 @@ async function inspect(file){
       const pixelsOK=w>=minWidth&&h>=minHeight, pass=sizeOK&&pixelsOK&&namedCorrectly;
       if(pixelsOK&&!pass){candidate=decoded;repair.hidden=false;}
       drawResult(pass?'pass':'fail',pass?'Đạt các thông số kỹ thuật đã kiểm tra.':'Cần sửa ít nhất một thông số.',[
-        'Định dạng: '+format+' · '+(namedCorrectly?'Đạt':'Đuôi tệp không khớp nội dung ảnh'),
+        'Định dạng: '+format+' · '+(format==='WebP'?'Định dạng không được trường hỗ trợ; hãy tạo bản JPG.':namedCorrectly?'Đạt':'Đuôi tệp không khớp nội dung ảnh'),
         bytes,'Kích thước: '+w+' × '+h+' px · '+(pixelsOK?'Đạt':'Cần rộng hơn 295 px và cao hơn 413 px')
       ]);
       previewUrl=url; retained=true; preview.src=url; preview.hidden=false;
