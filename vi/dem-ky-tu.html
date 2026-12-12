@@ -61,7 +61,7 @@
                 "name": "Công cụ đếm ký tự như thế nào?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Công cụ đếm theo ký tự Unicode để xử lý chính xác hơn chữ tiếng Việt và emoji. Chỉ số không có khoảng trắng loại bỏ mọi ký tự khoảng trắng."
+                    "text": "Cụm ký tự đếm một chữ có nhiều dấu hoặc một emoji ghép như một đơn vị. Ví dụ: chữ ế dạng tách dấu vẫn là một cụm, nhưng gồm ba điểm mã Unicode. Số cụm tính cả khoảng trắng; số điểm mã và byte UTF-8 là các chỉ số riêng."
                 }
             },
             {
@@ -132,14 +132,16 @@
                 <textarea id="sourceText" rows="14" placeholder="Nhập hoặc dán văn bản tiếng Việt tại đây…" spellcheck="true"></textarea>
 
                 <div class="text-stats" aria-label="Thống kê văn bản">
-                    <div class="metric"><span>Ký tự</span><strong id="charactersWithSpaces">0</strong></div>
-                    <div class="metric"><span>Không khoảng trắng</span><strong id="charactersWithoutSpaces">0</strong></div>
+                    <div class="metric"><span>Cụm ký tự</span><strong id="graphemeCount" aria-describedby="graphemeHelp">0</strong></div>
+                    <div class="metric"><span>Điểm mã Unicode</span><strong id="charactersWithSpaces">0</strong></div>
+                    <div class="metric"><span>Điểm mã không tính khoảng trắng</span><strong id="charactersWithoutSpaces">0</strong></div>
                     <div class="metric"><span>Từ</span><strong id="wordCount">0</strong></div>
                     <div class="metric"><span>Câu</span><strong id="sentenceCount">0</strong></div>
                     <div class="metric"><span>Dòng</span><strong id="lineCount">0</strong></div>
                     <div class="metric"><span>Byte UTF-8</span><strong id="byteCount">0</strong></div>
                     <div class="metric"><span>Thời gian đọc</span><strong id="readingTime">0 phút</strong></div>
                 </div>
+                <p id="graphemeHelp" class="metric-note" role="status" hidden></p>
             </div>
 
             <div class="text-panel result-panel">
@@ -192,7 +194,7 @@
         <section class="content-card faq" aria-labelledby="faq-title">
             <h2 id="faq-title">Câu hỏi thường gặp</h2>
             <details><summary>Văn bản có được gửi lên máy chủ không?</summary><p>Không. Nội dung được thống kê và xử lý ngay trong trình duyệt, không được tải lên hoặc lưu trên máy chủ.</p></details>
-            <details><summary>Công cụ đếm ký tự như thế nào?</summary><p>Công cụ đếm theo ký tự Unicode để xử lý chính xác hơn chữ tiếng Việt và emoji. Chỉ số không có khoảng trắng loại bỏ mọi ký tự khoảng trắng.</p></details>
+            <details><summary>Công cụ đếm ký tự như thế nào?</summary><p>Cụm ký tự đếm một chữ có nhiều dấu hoặc một emoji ghép như một đơn vị. Ví dụ: chữ ế dạng tách dấu vẫn là một cụm, nhưng gồm ba điểm mã Unicode. Số cụm tính cả khoảng trắng; số điểm mã và byte UTF-8 là các chỉ số riêng.</p></details>
             <details><summary>Số từ và thời gian đọc được tính ra sao?</summary><p>Từ được xác định theo các nhóm nội dung ngăn cách bằng khoảng trắng. Thời gian đọc được ước tính theo tốc độ 200 từ mỗi phút.</p></details>
             <details><summary>Xóa dòng trùng lặp có thay đổi văn bản gốc không?</summary><p>Không. Mọi thao tác tạo kết quả trong một khu vực riêng, vì vậy văn bản gốc luôn được giữ nguyên.</p></details>
         </section>

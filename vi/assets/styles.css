@@ -1020,8 +1020,10 @@ select {
     margin-top: 1rem;
 }
 
-.text-stats .metric:last-child {
-    grid-column: span 2;
+.metric-note {
+    margin: 0.65rem 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
 }
 
 .result-actions {
@@ -1280,10 +1282,6 @@ select {
     .text-stats,
     .result-actions {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .text-stats .metric:last-child {
-        grid-column: span 2;
     }
 
     #sourceText,

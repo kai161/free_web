@@ -1,4 +1,5 @@
 import {
+  analyzeGraphemes,
   analyzeText,
   normalizeSpaces,
   removeBlankLines,
@@ -11,6 +12,12 @@ import {
 
 const sourceText = document.getElementById("sourceText");
 const resultText = document.getElementById("resultText");
+const graphemeCount = document.getElementById("graphemeCount");
+const graphemeHelp = document.getElementById("graphemeHelp");
+const graphemeLimits = {
+  unsupported: "Trình duyệt này chưa hỗ trợ đếm cụm ký tự. Các chỉ số khác vẫn hoạt động.",
+  too_long: "Văn bản vượt giới hạn đếm cụm ký tự (20.000 đơn vị UTF-16). Các chỉ số khác vẫn hoạt động.",
+};
 const charactersWithSpaces = document.getElementById("charactersWithSpaces");
 const charactersWithoutSpaces = document.getElementById("charactersWithoutSpaces");
 const wordCount = document.getElementById("wordCount");
@@ -38,6 +45,10 @@ function setStatus(message, state = "idle") {
 function renderStatistics() {
   const statistics = analyzeText(sourceText.value);
 
+  const { graphemes, graphemeStatus } = analyzeGraphemes(sourceText.value);
+  graphemeCount.textContent = graphemes === null ? "—" : String(graphemes);
+  graphemeHelp.textContent = graphemeLimits[graphemeStatus] ?? "";
+  graphemeHelp.hidden = graphemeHelp.textContent.length === 0;
   charactersWithSpaces.textContent = String(statistics.characters);
   charactersWithoutSpaces.textContent = String(statistics.charactersNoWhitespace);
   wordCount.textContent = String(statistics.words);
