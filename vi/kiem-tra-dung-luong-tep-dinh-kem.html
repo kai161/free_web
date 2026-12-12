@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://vi.freetools.best/kiem-tra-dung-luong-tep-dinh-kem.html">
+<link rel="alternate" hreflang="vi-VN" href="https://vi.freetools.best/kiem-tra-dung-luong-tep-dinh-kem.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="FreeTools Việt">
+<meta property="og:title" content="Kiểm tra tổng dung lượng tệp đính kèm">
+<meta property="og:description" content="Kiểm tra dung lượng từng tệp và cả bộ, không đọc nội dung hay tải tệp lên.">
+<meta property="og:url" content="https://vi.freetools.best/kiem-tra-dung-luong-tep-dinh-kem.html">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kiểm tra tổng dung lượng tệp đính kèm | FreeTools Việt</title>
+<meta name="description" content="Kiểm tra giới hạn từng tệp và tổng dung lượng của hồ sơ cùng lúc. Thấy số byte vượt và thử bỏ tệp, không đọc nội dung hay tải tệp lên.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef5f1;color:#173533;font:1rem/1.55 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1{font-size:clamp(1.85rem,6vw,3rem);line-height:1.15;margin:.6rem 0}h2{font-size:1.25rem}a{color:#07584c}section{background:#fff;border:1px solid #b7cec3;border-radius:.8rem;margin-top:1.2rem;padding:clamp(.9rem,3vw,1.5rem)}.eyebrow{font-size:.79rem;letter-spacing:.08em;font-weight:800}.fields{display:grid;gap:.9rem;grid-template-columns:repeat(2,minmax(0,1fr))}.limit{display:grid;gap:.4rem;grid-template-columns:minmax(0,1fr) 4.5rem}.label{font-weight:700;display:block;margin-bottom:.2rem}input,select,button{font:inherit;color:inherit;max-width:100%;padding:.38rem .5rem;border:1px solid #527569;border-radius:.4rem;background:#fff}input[type=file]{display:block;width:100%}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #016f63;outline-offset:2px}.status{background:#eef5f1;padding:.65rem;border-radius:.4rem}.status[data-state=over],li[data-state=over]{color:#86271d}.list{list-style:none;padding:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.5rem;border-top:1px solid #d0ded5;padding:.5rem 0}.list strong,.list small{display:block;overflow-wrap:anywhere}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.55rem}[hidden]{display:none!important}@media(max-width:520px){.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<nav aria-label="Điều hướng"><a href="/">Trang chủ FreeTools Việt</a></nav>
+<p class="eyebrow">FREETOOLS VIỆT · TỆP HỒ SƠ</p>
+<h1>Kiểm tra tổng dung lượng tệp đính kèm</h1>
+<p>Kiểm tra từng tệp và cả bộ hồ sơ theo giới hạn dung lượng và số tệp. Không mở nội dung tệp và không tải lên máy chủ.</p>
+<section aria-labelledby="tool">
+<h2 id="tool">Kiểm tra trước khi gửi</h2>
+<p><label class="label" for="files">Chọn các tệp cần kiểm tra</label><input type="file" id="files" multiple aria-describedby="picker-help"></p>
+<p id="picker-help">Tối đa 100 tệp. Lần chọn tiếp theo thay danh sách hiện tại.</p>
+<div class="fields">
+<div><label class="label" for="per">Tối đa mỗi tệp</label><div class="limit"><input id="per" inputmode="decimal" maxlength="24" placeholder="Không đặt" aria-describedby="unit-help"><select id="perUnit" aria-label="Đơn vị mỗi tệp"><option value="B">byte</option><option value="KB">KB</option><option value="MB" selected>MB</option></select></div></div>
+<div><label class="label" for="total">Tối đa cả bộ tệp</label><div class="limit"><input id="total" inputmode="decimal" maxlength="24" placeholder="Không đặt" aria-describedby="unit-help"><select id="totalUnit" aria-label="Đơn vị cả bộ tệp"><option value="B">byte</option><option value="KB">KB</option><option value="MB" selected>MB</option></select></div></div>
+</div>
+<p><label class="label" for="maxCount">Số tệp tối đa (không bắt buộc)</label><input id="maxCount" inputmode="numeric" maxlength="3" placeholder="Không đặt" aria-describedby="unit-help"></p>
+<p id="unit-help">1 KB = 1.000 byte; 1 MB = 1.000.000 byte. Nếu nơi nhận cho số byte, chọn “byte”. Bỏ trống giới hạn bạn không cần kiểm tra.</p>
+<div class="actions"><button type="button" id="sample">Thử dữ liệu mẫu</button><button type="button" id="clear" hidden>Xóa danh sách</button></div>
+<p id="status" class="status" role="status" aria-live="polite">Chọn tệp hoặc thử dữ liệu mẫu.</p>
+<ul id="list" class="list" aria-label="Kết quả theo từng tệp, lớn nhất trước"></ul>
+</section>
+<section aria-labelledby="guide">
+<h2 id="guide">Khi từng tệp vừa giới hạn nhưng cả bộ quá lớn</h2>
+<p>Ở bước đính kèm minh chứng, một <a href="https://hethongtuyensinh.ussh.edu.vn/tuyen-sinh/file/6a13d132f8d1c7bad99be9ef/hd_tss_thi%20sinh_ussh.pdf#page=10">hướng dẫn tuyển sinh của Trường Đại học Khoa học Xã hội và Nhân văn</a> nêu tối đa 5 ảnh/PDF, không quá 8 MB mỗi tệp và 20 MB cho cả bộ. Mục “Cung cấp thông tin cho cơ quan nhà nước” trong <a href="https://congan.gialai.gov.vn/vi/news/trien-khai-cong-tac/cong-an-phuong-hoai-nhon-nam-huong-dan-tich-hop-thong-tin-tren-ung-dung-vneid-16446.html">hướng dẫn VNeID của Công an phường Hoài Nhơn Nam</a> là một ví dụ khác: tổng tối đa 3,5 MB. Hãy đối chiếu với nơi bạn sẽ gửi; công cụ không xác nhận hồ sơ hợp lệ.</p>
+<p>Nút “Bỏ khỏi lượt thử” chỉ loại một tệp khỏi phép tính, không xóa tệp trên thiết bị. Công cụ không kiểm tra định dạng, nội dung hoặc dung lượng sau khi hệ thống đóng gói hồ sơ.</p>
+</section>
+</main>
+<script type="module">
+import {limitBytes,countLimit,summarize} from "./assets/js/attachment-size-core.mjs";
+const get=id=>document.getElementById(id), picker=get("files"), list=get("list"), status=get("status"), clear=get("clear");
+const format=n=>n.toLocaleString("vi-VN")+" byte";
+let rows=[], problem="", sample=false;
+
+function render(focusPosition=-1) {
+  list.replaceChildren();
+  clear.hidden=!rows.length&&!problem&&!sample;
+  status.dataset.state="idle";
+  if(problem||!rows.length) {
+    status.textContent=problem||"Chọn tệp hoặc thử dữ liệu mẫu.";
+    if(focusPosition>=0)picker.focus();
+    return;
+  }
+  let per=null,total=null,max=null,bad=false,badCount=false,result;
+  try{per=limitBytes(get("per").value,get("perUnit").value)}catch{bad=true}
+  try{total=limitBytes(get("total").value,get("totalUnit").value)}catch{bad=true}
+  try{max=countLimit(get("maxCount").value)}catch{badCount=true}
+  if(bad){per=null;total=null}
+  try{result=summarize(rows.map(row=>row.size),per,total,max)}catch{
+    status.textContent="Không đọc được dung lượng của một tệp.";
+    status.dataset.state="over";return;
+  }
+  const caption=sample?"Dữ liệu mẫu. ":"";
+  const headline=caption+rows.length+" tệp · Tổng "+format(result.total)+".";
+  const each=per===null?"":" "+(result.overCount?result.overCount+" tệp vượt":"Không tệp nào vượt")+" giới hạn mỗi tệp "+format(per)+".";
+  const combined=total===null?"":" "+(result.totalOver?"Vượt giới hạn tổng "+format(result.totalOver):"Không vượt giới hạn tổng "+format(total))+".";
+  const empty=result.emptyCount?" "+result.emptyCount+" tệp có 0 byte.":"";
+  const count=max===null?"":result.countOver?" Vượt giới hạn số tệp: "+result.countOver+" tệp.":" Không vượt giới hạn số tệp ("+max+").";
+  status.textContent=headline+each+combined+count+empty
+    +(bad?" Kiểm tra lại giới hạn dung lượng: nhập một số dương quy đổi được thành byte nguyên.":"")
+    +(badCount?" Số tệp tối đa phải là số nguyên từ 1 đến 100.":"")
+    +(!bad&&!badCount&&per===null&&total===null&&max===null?" Chưa đặt giới hạn.":"");
+  status.dataset.state=bad||badCount||result.overCount||result.totalOver||result.countOver?"over":"ready";
+  const sorted=rows.map((row,i)=>({row,i})).sort((x,y)=>y.row.size-x.row.size||x.i-y.i);
+  for(const {row,i} of sorted){
+    const item=document.createElement("li"), box=document.createElement("div");
+    item.dataset.state=result.over[i]?"over":"ok";
+    const name=document.createElement("strong"), note=document.createElement("small");
+    name.textContent=row.name;
+    note.textContent=format(BigInt(row.size))+(result.over[i]?" · vượt "+format(result.over[i]):"");
+    box.append(name,note);
+    const button=document.createElement("button");
+    button.type="button";button.textContent="Bỏ khỏi lượt thử";
+    button.setAttribute("aria-label","Bỏ khỏi lượt thử: "+row.name);
+    button.addEventListener("click",()=>{
+      const position=[...list.children].indexOf(item);
+      rows.splice(i,1);render(position);
+    });
+    item.append(box,button);list.append(item);
+  }
+  if(focusPosition>=0){
+    (list.children[Math.min(focusPosition,list.children.length-1)]?.querySelector("button")||picker).focus();
+  }
+}
+picker.addEventListener("change",()=>{
+  const files=Array.from(picker.files);
+  picker.value="";
+  sample=false;problem="";rows=[];
+  if(files.length>100)problem="Chỉ chọn tối đa 100 tệp trong một lượt.";
+  else rows=files.map(({name,size})=>({name,size}));
+  render();
+});
+get("sample").addEventListener("click",()=>{
+  sample=true;problem="";
+  rows=[{name:"ho-so-a.pdf",size:5000000},{name:"ho-so-b.pdf",size:5000000},{name:"minh-chung.jpg",size:4000000}];
+  get("per").value="5";get("total").value="13";get("maxCount").value="";
+  get("perUnit").value=get("totalUnit").value="MB";render();
+});
+clear.addEventListener("click",()=>{rows=[];sample=false;problem="";render();picker.focus()});
+for(const id of ["per","total","perUnit","totalUnit","maxCount"])get(id).addEventListener("input",()=>render());
+</script>
+</body>
+</html>
