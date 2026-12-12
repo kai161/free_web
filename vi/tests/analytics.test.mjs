@@ -40,3 +40,14 @@ test('failure, cancellation, separate attempts and broken analytics cannot produ
  assert.deepEqual(events.map(e=>e.name),['image_compress_started','image_compress_failed','image_compress_started','image_compress_started','image_compress_completed','image_download_requested']);
  assert.doesNotThrow(()=>{const r=createCompressionRun(()=>{throw new Error('blocked');},{});r.complete(true);r.download();});
 });
+
+test('both game pages allow path-only views but no gameplay or custom events',()=>{
+ for(const path of ['/orbit-hop.html','/orbit-hop-vi.html']){
+  const url=origin+path+'?score=15&challenge=private#round';
+  const view={type:'pageview',url,score:15};
+  assert.deepEqual(sanitizeAnalyticsEvent(view,context),{type:'pageview',url:origin+path});
+  assert.equal(sanitizeAnalyticsEvent(view,{...context,referrer:'https://source.example/private?score=15'}),null);
+  assert.equal(sanitizeAnalyticsEvent({type:'event',url,payload:{name:'image_compress_started',data:{}}},context),null);
+  assert.equal(sanitizeAnalyticsEvent({type:'event',url,payload:{name:'game_started',data:{score:15}}},context),null);
+ }
+});

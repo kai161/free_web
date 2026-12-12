@@ -1,3 +1,4 @@
+const gamePaths = new Set(['/orbit-hop.html', '/orbit-hop-vi.html']);
 const paths = new Set(['/', '/index.html', '/nen-anh.html', '/tao-mat-khau-ngau-nhien.html', '/dem-ky-tu.html', '/dinh-dang-json.html', '/quyen-rieng-tu.html', '/gioi-thieu.html']);
 const names = new Set(['image_compress_started', 'image_compress_completed', 'image_compress_failed', 'image_download_requested']);
 const targets = new Set(['100kb', '200kb', '1mb', '2mb', 'custom']);
@@ -26,10 +27,10 @@ export function sanitizeAnalyticsEvent(event, { origin, referrer = '', eventsEna
       if (!['http:', 'https:'].includes(from.protocol) || from.username || from.password || from.pathname !== '/' || from.search || from.hash) return null;
     }
     const url = new URL(event.url);
-    if (url.origin !== origin || url.username || url.password || !paths.has(url.pathname)) return null;
+    if (url.origin !== origin || url.username || url.password || (!paths.has(url.pathname) && !gamePaths.has(url.pathname))) return null;
     const clean = { type: event.type, url: `${url.origin}${url.pathname}` };
     if (event.type === 'pageview') return clean;
-    if (event.type !== 'event' || !eventsEnabled) return null;
+    if (event.type !== 'event' || gamePaths.has(url.pathname) || !eventsEnabled) return null;
     const payload = compressorEvent(event.payload?.name, event.payload?.data);
     return payload ? { ...clean, payload } : null;
   } catch {
