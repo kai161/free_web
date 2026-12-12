@@ -883,7 +883,21 @@ test("robots and sitemap describe only the Vietnamese site", () => {
   );
   assert.match(sitemap, /https:\/\/vi\.freetools\.best\/dem-ky-tu\.html<\/loc>/);
   assert.match(sitemap, /https:\/\/vi\.freetools\.best\/dinh-dang-json\.html<\/loc>/);
-  assert.equal((sitemap.match(/<url>/g) || []).length, 5);
+  const pages = [
+    "", "nen-anh.html", "tao-mat-khau-ngau-nhien.html", "dem-ky-tu.html",
+    "dinh-dang-json.html", "kiem-tra-anh-the-200kb.html",
+    "doi-kich-thuoc-logo-128x128.html",
+  ];
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
+    pages.map((page) => `https://vi.freetools.best/${page}`));
+  const home = readViFile("index.html");
+  for (const page of pages.slice(-1)) {
+    assert.ok(home.includes(`href="${page}"`));
+    const html = readViFile(page);
+    assert.ok(html.includes(`<link rel="canonical" href="https://vi.freetools.best/${page}">`));
+    assert.ok(html.includes('<a href="/">Trang chủ FreeTools Việt</a>'));
+    assert.doesNotMatch(html, /analytics\.mjs|\bfetch\(/);
+  }
   assert.doesNotMatch(sitemap, /br\.freetools\.best/);
 });
 
@@ -894,6 +908,7 @@ test("all Vietnamese pages expose complete indexable metadata", () => {
     "tao-mat-khau-ngau-nhien.html",
     "dem-ky-tu.html",
     "dinh-dang-json.html",
+    "doi-kich-thuoc-logo-128x128.html",
   ]) {
     const html = readViFile(page);
     assert.match(html, /<meta name="description" content="[^"]+">/);

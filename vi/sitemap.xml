@@ -2,7 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://vi.freetools.best/</loc>
-    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -33,5 +32,8 @@
   <url>
     <loc>https://vi.freetools.best/kiem-tra-anh-the-200kb.html</loc>
     <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://vi.freetools.best/doi-kich-thuoc-logo-128x128.html</loc>
   </url>
 </urlset>
