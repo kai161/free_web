@@ -139,12 +139,14 @@
                     <div class="field custom-target" id="customTargetGroup">
                         <label for="customTarget">Dung lượng tùy chọn</label>
                         <div class="input-group">
-                            <input id="customTarget" type="number" min="10" max="30720" step="any" value="500" inputmode="decimal" aria-describedby="targetHelp">
-                            <select id="targetUnit" aria-label="Đơn vị kích thước">
-                                <option value="KB" selected>KB</option>
-                                <option value="MB">MB</option>
+                            <input id="customTarget" type="number" min="10" max="30720" step="any" value="500" inputmode="decimal" aria-describedby="targetHelp exactTarget">
+                            <select id="targetUnit" aria-label="Đơn vị kích thước" aria-describedby="exactTarget">
+                                <option value="KB" selected>KiB (1.024)</option>
+                                <option value="KB10">KB (1.000)</option>
+                                <option value="MB">MiB</option>
                             </select>
                         </div>
+                        <small id="exactTarget" aria-live="polite"></small>
                     </div>
                     <div class="field">
                         <label for="outputFormat">Định dạng đầu ra</label>
@@ -157,7 +159,7 @@
                     </div>
                 </div>
 
-                <p class="compressor-note" id="targetHelp">Mức nhanh 100KB và 200KB giới hạn đúng 100.000 và 200.000 byte. Mức MB và mục Tùy chọn vẫn dùng 1KB = 1.024 byte, 1MB = 1.048.576 byte.</p>
+                <p class="compressor-note" id="targetHelp">Mức nhanh 100KB và 200KB tương ứng 100.000 và 200.000 byte. Nếu cổng nhận tính 1 KB = 1.000 byte, chọn KB (1.000) trong mục Tùy chọn. KiB = 1.024 byte; MiB = 1.048.576 byte.</p>
                 <button class="button full-width" id="compressButton" type="button" disabled>Nén ảnh</button>
                 <div class="status" id="statusRegion" role="status" aria-live="polite" data-state="idle">
                     Chọn một ảnh để bắt đầu.
@@ -186,7 +188,7 @@
                 </div>
                 <p class="compressor-note" id="resultDetails"></p>
                 <a class="button secondary full-width hidden" id="downloadButton" href="#" download>Tải ảnh kết quả</a>
-                <p class="compressor-note" id="photoDownloadHelp">Ảnh thẻ nộp Đại học Sơn Đông (Uy Hải)? Chọn mức nhanh <strong>200KB (200.000 byte)</strong>, không nhập 200 ở mục Tùy chọn. Sau khi tải, <a href="kiem-tra-anh-the-200kb.html">kiểm tra lại số byte và kích thước pixel</a>.</p>
+                <p class="compressor-note" id="photoDownloadHelp">Ảnh thẻ nộp Đại học Sơn Đông (Uy Hải)? Chọn mức nhanh <strong>200KB (200.000 byte)</strong>, hoặc nhập 200 với đơn vị <strong>KB (1.000)</strong> trong mục Tùy chọn. Sau khi tải, <a href="kiem-tra-anh-the-200kb.html">kiểm tra lại số byte và kích thước pixel</a>.</p>
             </div>
         </section>
 

@@ -25,6 +25,7 @@ const elements = {
   customTargetGroup: document.getElementById("customTargetGroup"),
   customTarget: document.getElementById("customTarget"),
   targetUnit: document.getElementById("targetUnit"),
+  exactTarget: document.getElementById("exactTarget"),
   outputFormat: document.getElementById("outputFormat"),
   formatHint: document.getElementById("formatHint"),
   compressButton: document.getElementById("compressButton"),
@@ -104,8 +105,21 @@ function syncTargetControls() {
   elements.customTargetGroup.classList.toggle("is-visible", custom);
   elements.customTarget.disabled = state.busy || !custom;
   elements.targetUnit.disabled = state.busy || !custom;
-  elements.customTarget.min = elements.targetUnit.value === "MB" ? String(10 / 1024) : "10";
-  elements.customTarget.max = elements.targetUnit.value === "MB" ? "30" : "30720";
+  const unit = elements.targetUnit.value;
+  const scale = unit === "MB" ? 1024 * 1024 : unit === "KB10" ? 1000 : 1024;
+  elements.customTarget.min = String(MIN_TARGET_BYTES / scale);
+  elements.customTarget.max = String(MAX_TARGET_BYTES / scale);
+  elements.customTarget.step = unit === "KB10" ? "0.001" : "any";
+  if (custom) {
+    try {
+      const label = getTargetBytes().toLocaleString("vi-VN");
+      elements.exactTarget.textContent = "Giới hạn chính xác: " + label + " byte.";
+    } catch (error) {
+      elements.exactTarget.textContent = targetErrorText(error);
+    }
+  } else {
+    elements.exactTarget.textContent = "";
+  }
 }
 
 function syncFormatHint() {
@@ -135,6 +149,11 @@ function getTargetBytes() {
     throw new RangeError("target_out_of_range");
   }
   return target;
+}
+
+function targetErrorText(error) {
+  if (error.message === "invalid_decimal_kb") return "Nhập số KB dương, tối đa 3 chữ số thập phân.";
+  return "Nhập giới hạn từ 10.240 đến 31.457.280 byte.";
 }
 
 function maxWorkingLongEdge() {
@@ -364,8 +383,8 @@ async function runCompression() {
   let targetBytes;
   try {
     targetBytes = getTargetBytes();
-  } catch {
-    setStatus("Dung lượng tùy chọn phải từ 10KB đến 30MB.", "error");
+  } catch (error) {
+    setStatus(targetErrorText(error), "error");
     return;
   }
 

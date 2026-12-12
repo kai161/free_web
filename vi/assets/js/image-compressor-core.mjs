@@ -15,8 +15,15 @@ function requirePositiveNumber(value, label) {
 }
 
 export function parseTargetBytes(value, unit) {
-  const number = requirePositiveNumber(value, "target");
   const normalizedUnit = String(unit).toUpperCase();
+  if (normalizedUnit === "KB10") {
+    // Each decimal digit represents an exact byte fraction; do not round a cap up.
+    const match = /^([0-9]+)(?:\.([0-9]{1,3}))?$/.exec(String(value).trim());
+    const bytes = match ? Number(match[1]) * 1000 + Number((match[2] || "").padEnd(3, "0")) : NaN;
+    if (!Number.isSafeInteger(bytes) || bytes <= 0) throw new RangeError("invalid_decimal_kb");
+    return bytes;
+  }
+  const number = requirePositiveNumber(value, "target");
   const multiplier = normalizedUnit === "KB"
     ? 1024
     : normalizedUnit === "MB"
@@ -24,7 +31,7 @@ export function parseTargetBytes(value, unit) {
       : null;
 
   if (!multiplier) {
-    throw new RangeError("unit must be KB or MB");
+    throw new RangeError("unit must be KB10, KB or MB");
   }
 
   return Math.round(number * multiplier);
