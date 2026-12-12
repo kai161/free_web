@@ -106,3 +106,44 @@ export function saveDailyRecord(storage, key, score, cleared) {
     try { storage.setItem('orbit-daily-v1:' + key, JSON.stringify(record)); } catch {}
     return record;
 }
+
+const LEVELS = [
+    ['O','O','I','I','O','O!','I','O','I!','I','O','O!'],
+    ['O','I','O','I','O!','I!','O!','I!','O','I','O!','I!','O','I'],
+    ['O','I','O!','!','I!','O!','I','!','O!','I!','O','!','I!','O!','I'],
+    ['O','I!','O!','I!','O!','I!','!','O!','I!','O!','I!','O!','I!','!','I!','O!'],
+];
+export const LEVEL_COUNT = LEVELS.length;
+
+export function makeLevel(index) {
+    const pattern = LEVELS[index];
+    if (!pattern) return [];
+    let t = 0;
+    return pattern.map((token,i) => {
+        t += i === 0 ? .78 : [.92,.86,.84,.78][index];
+        const r = token[0] === 'I' ? INNER : OUTER;
+        if (token === '!') return [{t,r,danger:true}];
+        const wave = [{t,r,danger:false}];
+        if (token.endsWith('!')) wave.push({t,r:INNER+OUTER-r,danger:true});
+        return wave;
+    });
+}
+
+export function levelSpeed(index, angle) {
+    return Math.min(2.1, [.78,.95,1.13,1.40][index] + .020*angle);
+}
+
+export function levelProgress(storage) {
+    try {
+        const value = Number(storage.getItem('orbit-levels-v1'));
+        if (Number.isInteger(value) && value >= 0 && value <= LEVEL_COUNT) return value;
+    } catch {}
+    return 0;
+}
+
+export function saveLevelClear(storage, index, previous) {
+    const current = Math.max(levelProgress(storage), previous);
+    const next = index >= 0 && index < LEVEL_COUNT && index <= current ? Math.max(current,index+1) : current;
+    try { storage.setItem('orbit-levels-v1',String(next)); } catch {}
+    return next;
+}

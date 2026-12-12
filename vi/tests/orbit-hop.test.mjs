@@ -88,3 +88,34 @@ test('daily records keep best and clear independently, and do not change endless
   assert.equal(cache.get('orbithigh'),'40');
   assert.deepEqual(saveDailyRecord(undefined,'2026-12-12',4,false),{best:4,cleared:false});
 });
+
+import { LEVEL_COUNT, makeLevel, levelSpeed, levelProgress, saveLevelClear } from '../assets/js/orbit-hop-core.mjs';
+
+test('authored stages have distinct pacing, a path through each pair and progressively more waves', () => {
+  let previousLength=0;
+  for(let i=0;i<LEVEL_COUNT;i++){
+    const waves=makeLevel(i);
+    assert.ok(waves.length>previousLength);
+    previousLength=waves.length;
+    let last=0;
+    for(const wave of waves){
+      assert.equal(new Set(wave.map(o=>o.r)).size,wave.length);
+      assert.ok(wave.filter(o=>o.danger).length<=1);
+      assert.ok((wave[0].t-last)/levelSpeed(i,1e3)>.35);
+      last=wave[0].t;
+    }
+    if(i>0)assert.ok(levelSpeed(i,0)>levelSpeed(i-1,0));
+  }
+  assert.deepEqual(makeLevel(LEVEL_COUNT),[]);
+});
+
+test('stages unlock sequentially, replay never drops progress and unavailable storage does not stop play', () => {
+  const data=new Map(), storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
+  assert.equal(levelProgress(storage),0);
+  assert.equal(saveLevelClear(storage,2,0),0);
+  assert.equal(saveLevelClear(storage,0,0),1);
+  assert.equal(saveLevelClear(storage,1,1),2);
+  assert.equal(saveLevelClear(storage,0,2),2);
+  assert.equal(levelProgress(storage),2);
+  assert.equal(saveLevelClear(undefined,2,2),3);
+});
