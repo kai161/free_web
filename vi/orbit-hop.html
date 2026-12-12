@@ -1,9 +1,10 @@
 <!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>星轨跳跃</title><meta name="robots" content="noindex,follow"><meta name="description" content="星轨跳跃：点击或按空格换轨，收集金星并躲避尖刺。"><link rel="canonical" href="https://vi.freetools.best/orbit-hop.html"><meta property="og:type" content="website"><meta property="og:locale" content="zh_CN"><meta property="og:site_name" content="FreeTools Việt"><meta property="og:title" content="星轨跳跃 Orbit Hop"><meta property="og:description" content="点一下换轨，收集金星，别碰尖刺。免费免登录，试试你能拿几分。"><meta property="og:url" content="https://vi.freetools.best/orbit-hop.html"><meta property="og:image" content="https://vi.freetools.best/assets/images/orbit-hop-share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Orbit Hop 游戏分享封面：两条轨道、行星和金星。"><meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#08091e;color:white;font:16px system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}canvas{position:absolute;inset:0}main{height:100dvh;position:relative;display:grid;grid-template-rows:64px 1fr 110px;margin:auto;width:min(100%,850px);padding:0 20px;text-align:center;pointer-events:none}header{display:flex;align-items:center;gap:10px;color:#c8c9ec;font:bold 14px monospace;letter-spacing:1px}button{pointer-events:auto;cursor:pointer;border:none;font:inherit;color:white;background:#ffffff0c;border:1px solid #ffffff24;border-radius:50px;height:42px;min-width:42px}button:active{transform:scale(.96)}#go{font:bold 19px system-ui;background:#7afde4;color:#092643;width:210px;height:54px;box-shadow:0 0 32px #4affdb33;letter-spacing:3px}footer{color:#c0bfdf;font-size:14px}p{margin:13px 0}#pause{margin-left:auto}svg{vertical-align:middle}#mid{align-self:center;display:flex;flex-direction:column;align-items:center}h1{margin:5px 0;font-size:clamp(22px,min(7vw,5vh),44px);font-weight:950;letter-spacing:2px;text-shadow:0 3px #482b92}small{font:bold clamp(9px,2.6vw,12px) monospace;letter-spacing:3px;color:#81ffea}#sub{font-size:13px;color:#efeaff}#score{font:bold min(14vw,10vh) monospace}b{color:#ffd677}@media(max-height:500px){main{grid-template-rows:44px 1fr 65px}p{margin:2px}#go{height:37px}h1{font-size:18px;margin:1px}small{letter-spacing:1px}#sub{font-size:11px}}
+#share{margin-top:.55rem;padding:0 .8rem;font-size:.875rem;background:#222050;border-color:#bba9ea;color:#eeeaff}#share:focus-visible,#shareLink:focus-visible{outline:3px solid #7afde4;outline-offset:2px}#shareStatus{color:#e4e0ff;font-size:.8rem;margin:.3rem 0 0;max-width:25rem}#shareStatus:empty{display:none}#shareLink{pointer-events:auto;user-select:text;max-width:88%;width:19rem;margin-top:.25rem;padding:.3rem;color:#fff;background:#171636;border:1px solid #a89ed1;border-radius:.35rem}#shareLink[hidden]{display:none}
 </style>
 <canvas></canvas><main><header><b>★</b> 最高分 <span id=best>0</span><button id=pause aria-label="暂停" hidden>Ⅱ</button><button id=sound aria-label="音效"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id=waves d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/></svg></button></header>
-<div id=mid><small id=tag>ORBIT HOP</small><h1 id=title>星轨跳跃</h1><div id=score hidden></div><span id=sub></span></div>
+<div id=mid><small id=tag>ORBIT HOP</small><h1 id=title>星轨跳跃</h1><div id=score hidden></div><span id=sub></span><button id=share type=button hidden>分享挑战</button><p id=shareStatus role=status aria-live=polite></p><input id=shareLink type=text aria-label="游戏分享链接" readonly hidden></div>
 <footer><button id=go>开始游戏　▶</button><p id=tip>点击换轨　·　吃金星　·　躲尖刺</p></footer></main>
 <script>
 const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2,rand=Math.random;
@@ -14,9 +15,36 @@ function size(){W=innerWidth;H=innerHeight;let box=$('mid').getBoundingClientRec
 onresize=size;size();
 function tone(f,d=.12){if(muted||!ac)return;let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.14,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 function spawn(t){let danger=rand()<.42;items.push({t,r:rand()<.5?132:190,danger})}
-function show(m){mode=m;let play=m==='run';$('pause').hidden=!play;$('go').hidden=play;$('title').hidden=play;$('score').hidden=!play;$('tag').textContent=play?'SCORE':m==='over'?'GAME OVER':'PAUSED';$('title').textContent=m==='over'?pts+' 分':'已暂停';$('go').textContent=m==='over'?'再来一局　↻':'继续游戏　▶';$('sub').textContent=play?'':m==='over'?'最高分 '+high:'';$('tip').innerHTML=play?'轻触屏幕或按空格换轨':'点击换轨　·　吃金星　·　躲尖刺';size()}
+function show(m){mode=m;let play=m==='run';$('share').hidden=m!=='over';$('shareStatus').textContent='';$('shareLink').hidden=true;$('pause').hidden=!play;$('go').hidden=play;$('title').hidden=play;$('score').hidden=!play;$('tag').textContent=play?'SCORE':m==='over'?'GAME OVER':'PAUSED';$('title').textContent=m==='over'?pts+' 分':'已暂停';$('go').textContent=m==='over'?'再来一局　↻':'继续游戏　▶';$('sub').textContent=play?'':m==='over'?'最高分 '+high:'';$('tip').innerHTML=play?'轻触屏幕或按空格换轨':'点击换轨　·　吃金星　·　躲尖刺';size()}
 function start(){if(mode!=='paused'){pts=combo=a=0;r=lane=190;items=[];dust=[];for(let i=1;i<=7;i++)items.push({t:i*.84,r:[0,190,190,132,132,190,132,190][i],danger:i===2||i===4||i===7});$('score').textContent=0}show('run');tone(540)}
 function action(){if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume();if(mode!=='run')return start();lane=322-lane;tone(lane*2,.07)}
+async function shareChallenge(){
+ const button=$('share');
+ if(mode!=='over'||button.disabled)return;
+ const url='https://vi.freetools.best/orbit-hop.html';
+ const title='星轨跳跃 Orbit Hop';
+ const text='我在《星轨跳跃》拿了 '+pts+' 分，你能超过我吗？';
+ const status=$('shareStatus'),field=$('shareLink');
+ button.disabled=true;status.textContent='';field.hidden=true;
+ try{
+   if(typeof navigator.share==='function'){
+     try{await navigator.share({title,text,url});return}
+     catch(error){if(error?.name==='AbortError')return}
+   }
+   if(navigator.clipboard?.writeText){
+     try{
+       await navigator.clipboard.writeText(text+'\n'+url);
+       if(mode==='over')status.textContent='已复制挑战文案和链接。';
+       return;
+     }catch{}
+   }
+   if(mode==='over'){
+     field.value=url;field.hidden=false;field.focus();field.select();
+     status.textContent='无法自动复制，请复制下方链接。';
+   }
+ }finally{button.disabled=false}
+}
+$('share').onclick=shareChallenge;
 $('go').onclick=action;$('pause').onclick=()=>show('paused');$('sound').onclick=()=>{muted=!muted;$('waves').setAttribute('d',muted?'M16 9L22 15M22 9L16 15':'M15 8Q19 12 15 16 M18 5Q25 12 18 19')};
 c.onpointerdown=e=>{if(mode==='run'&&e.isPrimary)action()};onkeydown=e=>{if(e.repeat)return;if(e.code==='Space'){e.preventDefault();action()}if(e.code==='Escape'){if(mode==='run')show('paused');else if(mode==='paused')start()}};document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')show('paused')};
 function burst(color){for(let i=0;i<20;i++)dust.push({x:r*Math.cos(a),y:r*Math.sin(a),vx:rand()*240-120,vy:rand()*240-120,life:.5,color})}
