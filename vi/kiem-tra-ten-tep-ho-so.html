@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://vi.freetools.best/kiem-tra-ten-tep-ho-so.html">
+<link rel="alternate" hreflang="vi-VN" href="https://vi.freetools.best/kiem-tra-ten-tep-ho-so.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="FreeTools Việt">
+<meta property="og:title" content="Kiểm tra tên tệp hồ sơ">
+<meta property="og:description" content="Bỏ dấu tiếng Việt và khoảng trắng. Phát hiện tên trùng trước khi đổi tên tệp.">
+<meta property="og:url" content="https://vi.freetools.best/kiem-tra-ten-tep-ho-so.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'">
+<title>Kiểm tra tên tệp nộp hồ sơ | FreeTools Việt</title>
+<meta name="description" content="Xem trước tên tệp không dấu, phát hiện tên trùng trước khi nộp hồ sơ. Chỉ dán tên, không cần chọn tài liệu.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef5f1;color:#173533;font:1rem/1.55 system-ui,sans-serif}main{max-width:740px;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1{font-size:clamp(1.85rem,6vw,3rem);line-height:1.15;margin:.6rem 0}h2{font-size:1.25rem}a{color:#07584c}section{background:#fff;border:1px solid #b7cec3;border-radius:1rem;padding:clamp(1rem,4vw,1.8rem);margin:1.15rem 0}.label{display:block;font-weight:650}.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}.fields{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}input,select,button{font:inherit;max-width:100%}select{display:block;width:100%;padding:.5rem;border:1px solid #527569;border-radius:.4rem;background:white;color:#173533}button,a.download{width:fit-content;background:#0b6154;color:white;border:0;border-radius:.45rem;padding:.55rem .9rem;font-weight:700;text-decoration:none;cursor:pointer}button:disabled{opacity:.5;cursor:default}img{width:128px;height:128px;display:block;background:repeating-conic-gradient(#e8ebea 0 25%,white 0 50%) 0 0/16px 16px;border:1px solid #b7cec3;border-radius:.35rem}img[hidden]{display:none}:focus-visible{outline:3px solid #b15521;outline-offset:3px}.eyebrow{font-weight:800;color:#285c4e;letter-spacing:.075em;font-size:.8rem}#status[data-state=error]{color:#952a20}#status[data-state=done]{color:#07584c}[hidden]{display:none!important}
+</style>
+<style>
+textarea{width:100%;min-height:8rem;padding:.6rem;font:1rem/1.5 system-ui,sans-serif;border:1px solid #527569;border-radius:.4rem}ol{padding-left:1.4rem}li{overflow-wrap:anywhere;margin:.65rem 0;padding:.35rem .5rem;border-left:3px solid #b7cec3}li[data-state=collision],li[data-state=invalid]{border-color:#952a20}li strong,li small{display:block}li small{color:#7a342b}.actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:.7rem}
+</style>
+</head>
+<body><main>
+<nav aria-label="Điều hướng"><a href="/">Trang chủ FreeTools Việt</a></nav>
+<p class="eyebrow">FREETOOLS VIỆT · TỆP HỒ SƠ</p>
+<h1>Kiểm tra tên tệp trước khi nộp hồ sơ</h1>
+<p>Đổi tên tiếng Việt sang dạng không dấu, bỏ khoảng trắng và phát hiện hai tên có thể trùng nhau. Không chọn hoặc tải lên tệp.</p>
+<section aria-labelledby="tool">
+<h2 id="tool">Xem trước tên mới</h2>
+<label class="label" for="names">Mỗi dòng một tên tệp, kèm đuôi tệp</label>
+<textarea id="names" spellcheck="false" autocapitalize="off" maxlength="16000" aria-describedby="help"></textarea>
+<p id="help">Chỉ dán tên tệp, không dán đường dẫn. Tối đa 100 tên. Công cụ không đổi tên trên thiết bị.</p>
+<div class="actions"><button type="button" id="example">Thử tên mẫu</button><button type="button" id="copy" disabled>Sao chép danh sách tên mới</button></div>
+<p id="status" role="status" aria-live="polite"></p>
+<ol id="results" aria-label="Tên gốc và tên đề xuất"></ol>
+</section>
+<section>
+<h2>Một số cổng yêu cầu tên không dấu</h2>
+<p><a href="https://quynhan.hungyen.gov.vn/bai-tuyen-truyen-huong-dan-nop-ho-so-truc-tuyen-tren-cong-dich-vu-cong-quoc-gia-c2432.html">Hướng dẫn tại xã Quy Nhơn, Hưng Yên</a> khuyên bỏ dấu và ký tự đặc biệt khi gặp lỗi tải tệp. <a href="https://fit.neu.edu.vn/post/huong-dan-xet-chuan-dau-ra-va-chuyen-diem-tieng-anh-cho-sinh-vien-neu">Khoa CNTT của Đại học Kinh tế Quốc dân</a> nêu ví dụ dùng tên PNG ngắn, không dấu và không khoảng trắng. Hãy làm theo yêu cầu của nơi nhận nếu có quy tắc riêng.</p>
+<p>Giữ nguyên phần mở rộng không có nghĩa là chuyển đổi định dạng. Hãy đổi tên bản sao nếu cần giữ tên gốc.</p>
+</section></main>
+<script>
+const input=document.getElementById('names'),copy=document.getElementById('copy'),status=document.getElementById('status'),list=document.getElementById('results');
+let namesToCopy=[],revision=0;
+function suggestion(original){
+  if(/[\\/:<>"|?*\u0000-\u001f\u007f]/.test(original))return {error:'Chỉ nhập tên tệp, không dùng đường dẫn hoặc ký tự dành riêng.'};
+  const dot=original.lastIndexOf('.');
+  if(dot<=0||!/^[A-Za-z0-9]{1,12}$/.test(original.slice(dot+1)))return {error:'Thiếu phần mở rộng hợp lệ, ví dụ .pdf hoặc .png.'};
+  const stem=original.slice(0,dot).normalize('NFD').replace(/\p{M}/gu,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  if(!stem)return {error:'Không tạo được tên từ dòng này; hãy nhập tên bằng chữ Latin hoặc số.'};
+  if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(stem))return {error:'Tên này được hệ điều hành dành riêng; hãy chọn tên khác.'};
+  const name=stem+original.slice(dot);
+  if(name.length>120)return {error:'Tên đề xuất quá dài; hãy rút gọn tên tệp.'};
+  return {name};
+}
+function render(){
+  revision+=1;namesToCopy=[];copy.disabled=true;list.replaceChildren();
+  const originals=input.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+  if(originals.length===0){status.textContent='Dán tên để bắt đầu.';return}
+  if(originals.length>100){status.textContent='Chỉ kiểm tra tối đa 100 tên mỗi lần.';return}
+  const rows=originals.map(original=>({original,...suggestion(original)})),counts=new Map();
+  for(const row of rows)if(row.name){const key=row.name.toLowerCase();counts.set(key,(counts.get(key)||0)+1);}
+  let blocked=0;
+  for(const row of rows){
+    const li=document.createElement('li'),old=document.createElement('span'),proposed=document.createElement('strong'),note=document.createElement('small');
+    old.textContent=row.original;li.append(old);
+    if(row.error){li.dataset.state='invalid';note.textContent=row.error;blocked+=1;}
+    else{
+      proposed.textContent=row.name;li.append(proposed);
+      if(counts.get(row.name.toLowerCase())>1){li.dataset.state='collision';note.textContent='Trùng tên sau khi chuẩn hóa. Hãy đổi tên một trong các dòng.';blocked+=1;}
+      else li.dataset.state='ok';
+    }
+    if(note.textContent)li.append(note);
+    list.append(li);
+  }
+  if(blocked){status.textContent=blocked+' dòng cần sửa trước khi sao chép.';return}
+  namesToCopy=rows.map(row=>row.name);copy.disabled=false;
+  status.textContent=rows.length+' tên có thể sao chép theo đúng thứ tự.';
+}
+input.addEventListener('input',render);
+document.getElementById('example').addEventListener('click',()=>{
+  input.value='Hồ sơ mẫu.pdf\nBản bổ sung.PNG\nHo So Mau.PDF';render();
+});
+copy.addEventListener('click',async()=>{
+  if(copy.disabled)return;
+  const current=revision;
+  try{
+    if(!navigator.clipboard?.writeText)throw new Error('clipboard');
+    await navigator.clipboard.writeText(namesToCopy.join('\n'));
+    if(current===revision)status.textContent='Đã sao chép danh sách tên mới.';
+  }catch{if(current===revision)status.textContent='Không sao chép tự động được. Bạn có thể chọn và sao chép tên đề xuất.';}
+});
+render();
+</script></body></html>
