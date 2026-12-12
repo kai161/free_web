@@ -23,3 +23,22 @@ test('only matching a note lane plays its exact pitch and increases hits',()=>{
  assert.equal(playRhythmBeat(run,third,third.r+21),null);
  assert.deepEqual(run,{played:3,hits:1});
 });
+
+import {makeRhythmBacking,rhythmBeatPhase} from '../assets/js/orbit-hop-rhythm.mjs';
+
+test('accompaniment is independent of the player and has a beat and offbeat for all 16 notes',()=>{
+ const notes=makeRhythmCourse().flat();
+ const track=makeRhythmBacking();
+ assert.equal(track.length,32);
+ assert.equal(track.filter(event=>event.accent).length,4);
+ for (const [i,note] of notes.entries()){
+  assert.equal(track[i*2].t,note.t);
+  assert.ok(track[i*2].bass>=60&&track[i*2].bass<=130);
+  assert.ok(Math.abs(track[i*2+1].t-note.t-RHYTHM_SPEED*RHYTHM_BEAT*.5)<1e-9);
+  assert.equal(track[i*2+1].bass,undefined);
+ }
+ const next=notes[1].t;
+ assert.equal(rhythmBeatPhase(0,next),0);
+ assert.ok(Math.abs(rhythmBeatPhase((notes[0].t+next)/2,next)-.5)<1e-9);
+ assert.equal(rhythmBeatPhase(next,next),1);
+});

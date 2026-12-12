@@ -7,9 +7,10 @@
 .game-modes{display:flex;justify-content:center;align-items:center;gap:.45rem}.game-modes button{flex-shrink:0}#go.with-daily{width:min(45%,165px);font-size:clamp(13px,4vw,17px);letter-spacing:0}#dailyMode{font-weight:750;padding:0 .65rem;max-width:49%;border-color:#d0b1fa;background:#302452;line-height:1.2}#dailyMode:focus-visible{outline:2px solid #89ffe5;outline-offset:2px}#dailyMode[hidden]{display:none}#tag.daily-tag{letter-spacing:.7px}#sub{padding:0 .35rem}
 #levelMode{font-weight:780;padding:0 .65rem;background:#4b3179;border-color:#ddbcff;line-height:1.12}#levelList{display:grid;width:min(92%,320px);gap:.33rem;margin:.45rem 0}#levelList[hidden],#levelMode[hidden]{display:none}#levelList button{min-height:37px;height:auto;padding:.3rem .5rem;border-radius:12px;text-align:left;background:#211a42;line-height:1.18}#levelList button:disabled{opacity:.6;cursor:default}#levelList button:focus-visible,#levelMode:focus-visible{outline:2px solid #89ffe5;outline-offset:2px}.game-modes.three #go,.game-modes.three #dailyMode,.game-modes.three #levelMode{flex:1 1 0;min-width:0;width:0;max-width:154px;font-size:clamp(11px,3.45vw,15px);padding:0 .25rem;height:44px}@media(max-height:420px){#levelList{grid-template-columns:repeat(2,minmax(0,1fr))}#levelList button{font-size:12px}}
 #rhythmMode{border-color:#d4a7fa;color:#fff0ff}#levelList{gap:.25rem}
+#beatMeter{width:min(56vw,170px);height:5px;background:#c9ade63d;border-radius:10px;overflow:hidden;margin:.25rem 0 0}#beatMeter[hidden]{display:none}#beatMeter span{display:block;width:100%;height:100%;background:#f7bdff;transform:scaleX(0);transform-origin:left}
 </style>
 <canvas></canvas><main><header><b>★</b> 最高分 <span id=best>0</span><button id=pause aria-label="暂停" hidden>Ⅱ</button><button id=sound aria-label="音效"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id=waves d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/></svg></button></header>
-<div id=mid><small id=tag>ORBIT HOP</small><h1 id=title>星轨跳跃</h1><div id=score hidden></div><span id=sub></span><div id=levelList hidden></div><div class="result-actions"><button id=poster type=button hidden>生成战绩图</button><button id=share type=button hidden>分享挑战</button></div><p id=shareStatus role=status aria-live=polite></p><input id=shareLink type=text aria-label="游戏分享链接" readonly hidden></div>
+<div id=mid><small id=tag>ORBIT HOP</small><h1 id=title>星轨跳跃</h1><div id=score hidden></div><span id=sub></span><div id=beatMeter aria-hidden="true" hidden><span></span></div><div id=levelList hidden></div><div class="result-actions"><button id=poster type=button hidden>生成战绩图</button><button id=share type=button hidden>分享挑战</button></div><p id=shareStatus role=status aria-live=polite></p><input id=shareLink type=text aria-label="游戏分享链接" readonly hidden></div>
 <footer><div class="game-modes"><button id=go>开始游戏　▶</button><button type=button id=levelMode hidden></button><button type=button id=dailyMode hidden></button></div><p id=tip>点击换轨　·　吃金星　·　躲尖刺</p></footer></main>
 <dialog id=posterDialog aria-labelledby=posterTitle>
 <h2 id=posterTitle>朋友圈战绩图</h2>
@@ -21,14 +22,14 @@
 <script type="module" src="assets/js/analytics.mjs"></script>
 <script type="module">
 import {SHIELD_STREAK,speedAt,makeCourse,nextWave,collectStar,missStar,hitSpike,DAILY_WAVES,dailyKey,makeDailyCourse,dailyProgress,readDailyRecord,saveDailyRecord,LEVEL_COUNT,makeLevel,levelSpeed,levelProgress,saveLevelClear} from "./assets/js/orbit-hop-core.mjs";
-import {RHYTHM_SPEED,RHYTHM_PASS,COUNT_IN,makeRhythmCourse,playRhythmBeat} from "./assets/js/orbit-hop-rhythm.mjs";
+import {RHYTHM_SPEED,RHYTHM_PASS,COUNT_IN,makeRhythmCourse,playRhythmBeat,makeRhythmBacking,rhythmBeatPhase} from "./assets/js/orbit-hop-rhythm.mjs";
 const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2,rand=Math.random;
 let W,H,Y,S,mode='ready',a=0,r=190,lane=190,pts=0,high=0,items=[],dust=[],last=0,time=0,muted=false,ac,course,run,notice="",noticeUntil=0;
 try{high=+localStorage.orbithigh||0}catch{} $('best').textContent=high;
 let dayId="",dayWaves=[],dayCursor=0,dayRecord={best:0,cleared:false},dayCleared=false;
 let dayStorage;try{dayStorage=window.localStorage}catch{}
 let level=-1, clearedLevels=levelProgress(dayStorage);
-let rhythm=false,rhythmRun,countCursor=0,beatFlash=0;
+let rhythm=false,rhythmRun,countCursor=0,beatFlash=0,hitFlash=false,backing=[],backingCursor=0;
 const finite=()=>!!dayId||level>=0||rhythm;
 
 const stageCopy={name:"关卡",menu:"选择关卡",next:"下一关 ▶",back:"返回",replay:"重玩 ↻",progress:n=>'已通关 '+n+'/'+LEVEL_COUNT,locked:"未解锁",done:"✓",items:["起飞练习","双轨接力","险路护盾","高速突围"]};
@@ -42,7 +43,7 @@ const copy={
 const sky=Array.from({length:230},()=>[rand(),rand(),rand()*1.5,rand()*6]);
 function size(){W=innerWidth;H=innerHeight;let box=$('mid').getBoundingClientRect();Y=box.y+box.height/2;S=Math.min(W/460,(H-(H<=500?110:174))/456,1.65);S=Math.max(.17,S);let d=Math.min(2,devicePixelRatio);c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(d,0,0,d,0,0)}
 window.addEventListener("resize",size);size();
-function tone(f,d=.12){if(muted||!ac)return;let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.14,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function tone(f,d=.12,volume=.14,type='triangle'){if(muted||!ac)return;let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type=type;v.gain.setValueAtTime(volume,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 function fillCourse(){
   if(finite()){
     while(dayCursor<dayWaves.length&&dayWaves[dayCursor][0].t-a<5.05)items.push(...dayWaves[dayCursor++]);
@@ -55,6 +56,8 @@ function hud(){
     const next=dayWaves[rhythmRun.played]?.[0];
     const hint=countCursor<COUNT_IN.length?rhythmCopy.lead:next?rhythmCopy.next(next.r):'';
     if($('sub').textContent!==hint)$('sub').textContent=hint;
+    const beatTime=COUNT_IN[countCursor]??next?.t;
+    $('beatMeter').firstElementChild.style.transform='scaleX('+rhythmBeatPhase(a,beatTime)+')';
     return;
   }
   const text=noticeUntil>time?notice:run.shield?SHIELD:STREAK(run.combo);
@@ -87,6 +90,7 @@ function show(m){
   const play=m==='run', over=m==='over', ready=m==='ready', menu=m==='levels';
   $('share').hidden=$('poster').hidden=!over||finite();
   $('shareStatus').textContent='';$('shareLink').hidden=true;
+  $('beatMeter').hidden=!play||!rhythm;
   $('pause').hidden=!play;$('go').hidden=play;$('title').hidden=play;$('score').hidden=!play;
   $('levelList').hidden=!menu;if(menu)renderLevels();
   $('dailyMode').hidden=!(ready||over&&!rhythm&&level<0);
@@ -113,7 +117,7 @@ function show(m){
 }
 function start(daily=!!dayId, stage=level, music=rhythm){
   if(mode!=='paused'){
-    rhythm=music;rhythmRun={played:0,hits:0};countCursor=0;beatFlash=0;
+    rhythm=music;rhythmRun={played:0,hits:0};countCursor=0;beatFlash=0;hitFlash=false;backing=music?makeRhythmBacking():[];backingCursor=0;
     level=daily||music?-1:stage;
     dayId=daily?dailyKey():'';
     dayWaves=music?makeRhythmCourse():daily?makeDailyCourse(dayId):level>=0?makeLevel(level):[];dayCursor=0;dayCleared=false;
@@ -250,14 +254,21 @@ c.onpointerdown=e=>{if(mode==='run'&&e.isPrimary)action()};window.onkeydown=e=>{
 function burst(color){for(let i=0;i<20;i++)dust.push({x:r*Math.cos(a),y:r*Math.sin(a),vx:rand()*240-120,vy:rand()*240-120,life:.5,color})}
 function stepRhythm(){
   while(countCursor<COUNT_IN.length&&a>=COUNT_IN[countCursor]){
-    countCursor++;beatFlash=time+.1;tone(220,.075);
+    countCursor++;beatFlash=time+.1;hitFlash=false;tone(220,.075,.11);
+  }
+  while(backingCursor<backing.length&&a>=backing[backingCursor].t){
+    const beat=backing[backingCursor++];
+    if(beat.bass){
+      tone(beat.accent?49:150,beat.accent?.13:.07,beat.accent?.17:.065,beat.accent?'sine':'triangle');
+      tone(beat.bass,.26,.145,'sine');
+    }else tone(1400,.035,.055,'sine');
   }
   for(const note of items){
     if(note.t>a)break;
     note.gone=true;beatFlash=time+.11;
     const frequency=playRhythmBeat(rhythmRun,note,r);
-    if(frequency!==null){tone(frequency,note.length);burst('#eee198')}
-    else tone(170,.06);
+    hitFlash=frequency!==null;
+    if(hitFlash){tone(frequency,note.length,.24);burst('#eee198')}
     pts=rhythmRun.hits;$('score').textContent=pts;
   }
   items=items.filter(o=>!o.gone);
@@ -298,9 +309,19 @@ function glow(col,n){g.shadowColor=col;g.shadowBlur=n}
 function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(mode==='run')step(dt);
 let bg=g.createRadialGradient(W/2,Y,0,W/2,Y,Math.max(W,H)*.72);bg.addColorStop(0,'#30205e');bg.addColorStop(.52,'#121333');bg.addColorStop(1,'#060818');g.fillStyle=bg;g.fillRect(0,0,W,H);
 for(let [x,y,z,t] of sky){g.globalAlpha=.55+.35*Math.sin(time+t);circle(x*W,y*H,z,'#e4e1ff')}g.globalAlpha=1;
-g.save();g.translate(W/2,Y);g.scale(S,S);if(rhythm&&mode==='run'&&time<beatFlash){g.beginPath();g.arc(0,0,205,0,tau);g.lineWidth=3;g.strokeStyle='#fbcfff';g.stroke()}
+g.save();g.translate(W/2,Y);g.scale(S,S);if(rhythm&&mode==='run'&&time<beatFlash){g.beginPath();g.arc(0,0,205,0,tau);g.lineWidth=3;g.strokeStyle=hitFlash?'#fff0a0':'#c7a9f0';g.stroke()}
 for(let k of [132,190]){g.beginPath();g.arc(0,0,k,0,tau);g.lineWidth=9;g.strokeStyle='#918cff14';g.stroke();g.lineWidth=1.6;g.strokeStyle=k===lane?'#7afde499':'#a59ee888';g.stroke();for(let i=0;i<60;i++)circle(k*Math.cos(i*tau/60),k*Math.sin(i*tau/60),1.6,'#aeaeef')}
 let planet=g.createRadialGradient(-40,-70,2,0,0,100);planet.addColorStop(0,'#9463ff');planet.addColorStop(.55,'#5135a6');planet.addColorStop(1,'#201650');glow('#9462ff',34);circle(0,0,99,planet);glow('transparent',0);g.save();g.clip();g.rotate(-.32);for(let i of [-82,-69,62,78]){g.fillStyle='#bdadff20';g.fillRect(-100,i,200,i===62?10:5)}g.restore();
+if(rhythm&&mode==='run'){
+ const next=dayWaves[rhythmRun.played]?.[0];
+ if(next){
+  const phase=rhythmBeatPhase(a,next.t);
+  g.save();
+  g.strokeStyle='#f6b4ff';g.globalAlpha=.38+.55*phase;g.lineWidth=3.5;
+  g.setLineDash([6,8]);g.beginPath();g.arc(0,0,next.r,a-.29,a+.68);g.stroke();
+  g.restore();
+ }
+}
 let idle=mode==='ready'||mode==='levels',angle=idle?time*.15-1.95:a;
 let list=idle?[.72,1.52,2.35,3.27,4.12,4.92,5.68].map((v,i)=>({t:v+angle,r:[190,132,190,132,190,132,132][i],danger:i===1||i===4})):items;
 for(let o of list){g.save();g.translate(Math.cos(o.t)*o.r,Math.sin(o.t)*o.r);if(o.frequency){glow('#f2a9ff',16);circle(0,0,15,'#783bad');g.fillStyle='#fff2ff';g.font='bold 24px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('♪',0,1)}else if(o.danger){g.rotate(time*.7);glow('#ff245b',13);poly(8,18,10,'#ff496f');circle(0,0,8,'#8c164b');circle(0,0,4,'#ff9d9d')}else{g.rotate(.2*Math.sin(time*3+o.t));glow('#ffa639',15);poly(5,15,8,'#ffc542');poly(5,10,5,'#fff4aa')}g.restore()}

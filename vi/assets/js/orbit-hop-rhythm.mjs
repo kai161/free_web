@@ -22,3 +22,20 @@ export function playRhythmBeat(run, note, radius) {
     if (hit) run.hits++;
     return hit ? note.frequency : null;
 }
+
+const BASS = [40,40,47,40,38,38,45,38,36,36,43,36,38,45,38,36];
+export function makeRhythmBacking() {
+    return makeRhythmCourse().flat().flatMap((note,index) => [
+        {
+            t:note.t,
+            bass:440 * 2 ** ((BASS[index]-69)/12),
+            accent:index % 4 === 0,
+        },
+        {t:note.t+RHYTHM_SPEED*RHYTHM_BEAT*.5},
+    ]);
+}
+
+export function rhythmBeatPhase(angle, nextAngle) {
+    if (!Number.isFinite(nextAngle)) return 0;
+    return Math.min(1, Math.max(0, 1-(nextAngle-angle)/(RHYTHM_SPEED*RHYTHM_BEAT)));
+}
