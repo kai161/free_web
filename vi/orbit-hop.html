@@ -2,10 +2,18 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#08091e;color:white;font:16px system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}canvas{position:absolute;inset:0}main{height:100dvh;position:relative;display:grid;grid-template-rows:64px 1fr 110px;margin:auto;width:min(100%,850px);padding:0 20px;text-align:center;pointer-events:none}header{display:flex;align-items:center;gap:10px;color:#c8c9ec;font:bold 14px monospace;letter-spacing:1px}button{pointer-events:auto;cursor:pointer;border:none;font:inherit;color:white;background:#ffffff0c;border:1px solid #ffffff24;border-radius:50px;height:42px;min-width:42px}button:active{transform:scale(.96)}#go{font:bold 19px system-ui;background:#7afde4;color:#092643;width:210px;height:54px;box-shadow:0 0 32px #4affdb33;letter-spacing:3px}footer{color:#c0bfdf;font-size:14px}p{margin:13px 0}#pause{margin-left:auto}svg{vertical-align:middle}#mid{align-self:center;display:flex;flex-direction:column;align-items:center}h1{margin:5px 0;font-size:clamp(22px,min(7vw,5vh),44px);font-weight:950;letter-spacing:2px;text-shadow:0 3px #482b92}small{font:bold clamp(9px,2.6vw,12px) monospace;letter-spacing:3px;color:#81ffea}#sub{font-size:13px;color:#efeaff}#score{font:bold min(14vw,10vh) monospace}b{color:#ffd677}@media(max-height:500px){main{grid-template-rows:44px 1fr 65px}p{margin:2px}#go{height:37px}h1{font-size:18px;margin:1px}small{letter-spacing:1px}#sub{font-size:11px}}
 #share{margin-top:.55rem;padding:0 .8rem;font-size:.875rem;background:#222050;border-color:#bba9ea;color:#eeeaff}#share:focus-visible,#shareLink:focus-visible{outline:3px solid #7afde4;outline-offset:2px}#shareStatus{color:#e4e0ff;font-size:.8rem;margin:.3rem 0 0;max-width:25rem}#shareStatus:empty{display:none}#shareLink{pointer-events:auto;user-select:text;max-width:88%;width:19rem;margin-top:.25rem;padding:.3rem;color:#fff;background:#171636;border:1px solid #a89ed1;border-radius:.35rem}#shareLink[hidden]{display:none}
+#poster{margin-top:.55rem;padding:0 .8rem;font-size:.875rem;color:#092643;background:#82f4df;font-weight:800;border-color:#9bf8e7}#poster:focus-visible,#posterDialog button:focus-visible,#posterDownload:focus-visible{outline:3px solid #7afde4;outline-offset:2px}.result-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem}body.poster-open{touch-action:auto}#posterDialog{position:fixed;inset:0;margin:auto;width:min(92vw,29rem);max-height:90dvh;overflow:auto;z-index:3;border:1px solid #8271b8;border-radius:1rem;background:#171636;color:#f3efff;padding:.85rem 1rem;text-align:center;touch-action:auto;user-select:text}#posterDialog::backdrop{background:#08091ddd}#posterDialog h2{font-size:1rem;margin:.2rem 0 .6rem}#posterDialog p{font-size:.82rem;margin:.4rem 0}#posterImage{display:block;max-width:100%;max-height:50dvh;width:auto;height:auto;margin:auto;border-radius:.6rem;touch-action:auto;-webkit-touch-callout:default;user-select:auto}#posterImage[hidden],#posterDownload[hidden]{display:none}#posterDownload{display:inline-flex;align-items:center;padding:0 .8rem;min-height:42px;border-radius:50px;background:#7afde4;color:#092643;text-decoration:none;font-weight:750}#posterClose{padding:0 .8rem}
 </style>
 <canvas></canvas><main><header><b>★</b> 最高分 <span id=best>0</span><button id=pause aria-label="暂停" hidden>Ⅱ</button><button id=sound aria-label="音效"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id=waves d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/></svg></button></header>
-<div id=mid><small id=tag>ORBIT HOP</small><h1 id=title>星轨跳跃</h1><div id=score hidden></div><span id=sub></span><button id=share type=button hidden>分享挑战</button><p id=shareStatus role=status aria-live=polite></p><input id=shareLink type=text aria-label="游戏分享链接" readonly hidden></div>
+<div id=mid><small id=tag>ORBIT HOP</small><h1 id=title>星轨跳跃</h1><div id=score hidden></div><span id=sub></span><div class="result-actions"><button id=poster type=button hidden>生成战绩图</button><button id=share type=button hidden>分享挑战</button></div><p id=shareStatus role=status aria-live=polite></p><input id=shareLink type=text aria-label="游戏分享链接" readonly hidden></div>
 <footer><button id=go>开始游戏　▶</button><p id=tip>点击换轨　·　吃金星　·　躲尖刺</p></footer></main>
+<dialog id=posterDialog aria-labelledby=posterTitle>
+<h2 id=posterTitle>朋友圈战绩图</h2>
+<p id=posterStatus role=status aria-live=polite></p>
+<img id=posterImage alt="星轨跳跃战绩图" draggable=false hidden>
+<p>保存图片后，在微信朋友圈从相册选择；也可以长按图片试着保存。</p>
+<div class="result-actions"><a id=posterDownload download="orbit-hop-score.png" hidden>下载 PNG</a><button id=posterClose type=button>关闭</button></div>
+</dialog>
 <script>
 const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2,rand=Math.random;
 let W,H,Y,S,mode='ready',a=0,r=190,lane=190,pts=0,combo=0,high=0,items=[],dust=[],last=0,time=0,muted=false,ac;
@@ -15,7 +23,7 @@ function size(){W=innerWidth;H=innerHeight;let box=$('mid').getBoundingClientRec
 onresize=size;size();
 function tone(f,d=.12){if(muted||!ac)return;let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.14,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 function spawn(t){let danger=rand()<.42;items.push({t,r:rand()<.5?132:190,danger})}
-function show(m){mode=m;let play=m==='run';$('share').hidden=m!=='over';$('shareStatus').textContent='';$('shareLink').hidden=true;$('pause').hidden=!play;$('go').hidden=play;$('title').hidden=play;$('score').hidden=!play;$('tag').textContent=play?'SCORE':m==='over'?'GAME OVER':'PAUSED';$('title').textContent=m==='over'?pts+' 分':'已暂停';$('go').textContent=m==='over'?'再来一局　↻':'继续游戏　▶';$('sub').textContent=play?'':m==='over'?'最高分 '+high:'';$('tip').innerHTML=play?'轻触屏幕或按空格换轨':'点击换轨　·　吃金星　·　躲尖刺';size()}
+function show(m){mode=m;let play=m==='run';$('share').hidden=m!=='over';$('poster').hidden=m!=='over';$('shareStatus').textContent='';$('shareLink').hidden=true;$('pause').hidden=!play;$('go').hidden=play;$('title').hidden=play;$('score').hidden=!play;$('tag').textContent=play?'SCORE':m==='over'?'GAME OVER':'PAUSED';$('title').textContent=m==='over'?pts+' 分':'已暂停';$('go').textContent=m==='over'?'再来一局　↻':'继续游戏　▶';$('sub').textContent=play?'':m==='over'?'最高分 '+high:'';$('tip').innerHTML=play?'轻触屏幕或按空格换轨':'点击换轨　·　吃金星　·　躲尖刺';size()}
 function start(){if(mode!=='paused'){pts=combo=a=0;r=lane=190;items=[];dust=[];for(let i=1;i<=7;i++)items.push({t:i*.84,r:[0,190,190,132,132,190,132,190][i],danger:i===2||i===4||i===7});$('score').textContent=0}show('run');tone(540)}
 function action(){if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume();if(mode!=='run')return start();lane=322-lane;tone(lane*2,.07)}
 async function shareChallenge(){
@@ -44,9 +52,72 @@ async function shareChallenge(){
    }
  }finally{button.disabled=false}
 }
+let posterVersion=0;
+const posterDialog=$('posterDialog');
+function resetPoster(){
+ posterVersion++;document.body.classList.remove('poster-open');
+ for(const [id,key] of [['posterImage','src'],['posterDownload','href']]){
+   const el=$(id);el.removeAttribute(key);el.hidden=true;
+ }
+ $('poster').focus();
+}
+posterDialog.addEventListener('close',resetPoster);
+$('posterClose').onclick=()=>{
+ if(typeof posterDialog.close==='function')posterDialog.close();
+ else{posterDialog.removeAttribute('open');resetPoster()}
+};
+function makePoster(qr,score,best){
+ const c=document.createElement('canvas');c.width=840;c.height=1080;
+ const x=c.getContext('2d'),bg=x.createRadialGradient(530,290,25,420,430,760);
+ bg.addColorStop(0,'#382470');bg.addColorStop(1,'#090c24');
+ x.fillStyle=bg;x.fillRect(0,0,840,1080);
+ for(const [r,color] of [[294,'#6a57ad'],[332,'#52658a']]){
+   x.strokeStyle=color;x.lineWidth=2;x.beginPath();x.arc(420,405,r,0,Math.PI*2);x.stroke();
+ }
+ for(let i=0;i<82;i++){
+   x.fillStyle=i%7===0?'#fff3b0':'#a9a3d063';x.beginPath();x.arc((83+i*127)%840,(153+i*193)%1080,i%7===0?3:1.5,0,Math.PI*2);x.fill();
+ }
+ function line(t,y,sz,color,weight=700){
+   x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=color;
+   x.font=weight+' '+sz+'px system-ui, sans-serif';x.fillText(t,420,y,760);
+ }
+ line('ORBIT HOP',130,36,'#7afde4',800);
+ line('星轨跳跃',208,58,'#f7f4ff',900);
+ line('本局得分',329,30,'#ddd1ff');
+ line(String(score),510,176,'#7afde4',900);
+ line('最高分 '+best,588,36,'#f4e9ff');
+ line('你能超过我吗？',665,38,'#fff3b0');
+ x.imageSmoothingEnabled=false;x.drawImage(qr,303,700,234,234);
+ line('扫码直接玩 · 免费免登录',983,28,'#e1d8f3');
+ line('vi.freetools.best/orbit-hop.html',1024,24,'#bfc6e5');
+ return c.toDataURL('image/png');
+}
+$('poster').onclick=async()=>{
+ if(mode!=='over'||posterDialog.open)return;
+ const revision=++posterVersion,score=pts,best=high,status=$('posterStatus');
+ status.textContent='正在生成战绩图…';
+ document.body.classList.add('poster-open');
+ if(typeof posterDialog.showModal==='function')posterDialog.showModal();
+ else posterDialog.setAttribute('open','');
+ try{
+   const qr=await new Promise((resolve,reject)=>{
+     const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;
+     img.src='assets/images/orbit-hop-qr.png';
+   });
+   if(revision!==posterVersion||!posterDialog.open)return;
+   const data=makePoster(qr,score,best);
+   if(!data.startsWith('data:image/png;base64,'))throw Error('no_png');
+   const img=$('posterImage'),save=$('posterDownload');
+   img.src=data;img.alt='星轨跳跃，本局 '+score+' 分，最高 '+best+' 分，底部为游戏二维码';
+   img.hidden=false;save.href=data;save.hidden=false;
+   status.textContent='战绩图已生成。';
+ }catch{
+   if(revision===posterVersion&&posterDialog.open)status.textContent='暂时无法生成，请关闭后重试。';
+ }
+};
 $('share').onclick=shareChallenge;
 $('go').onclick=action;$('pause').onclick=()=>show('paused');$('sound').onclick=()=>{muted=!muted;$('waves').setAttribute('d',muted?'M16 9L22 15M22 9L16 15':'M15 8Q19 12 15 16 M18 5Q25 12 18 19')};
-c.onpointerdown=e=>{if(mode==='run'&&e.isPrimary)action()};onkeydown=e=>{if(e.repeat)return;if(e.code==='Space'){e.preventDefault();action()}if(e.code==='Escape'){if(mode==='run')show('paused');else if(mode==='paused')start()}};document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')show('paused')};
+c.onpointerdown=e=>{if(mode==='run'&&e.isPrimary)action()};onkeydown=e=>{if(e.repeat||$('posterDialog').open||e.target?.closest?.('button,a,input'))return;if(e.code==='Space'){e.preventDefault();action()}if(e.code==='Escape'){if(mode==='run')show('paused');else if(mode==='paused')start()}};document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')show('paused')};
 function burst(color){for(let i=0;i<20;i++)dust.push({x:r*Math.cos(a),y:r*Math.sin(a),vx:rand()*240-120,vy:rand()*240-120,life:.5,color})}
 function step(dt){a+=dt*Math.min(2.35,.94+a*.025);r+=Math.sign(lane-r)*Math.min(Math.abs(lane-r),dt*430);
 for(let o of items){let diff=o.t-a;if(Math.abs(diff)<.25&&Math.hypot(r-o.r*Math.cos(diff),o.r*Math.sin(diff))<22){
