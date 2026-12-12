@@ -1,13 +1,19 @@
 import {signatureMime, MAX_FILE_BYTES} from './image-size-core.mjs';
-import {checkRange} from './jpg-range-core.mjs';
+import {checkRange, compressionFragment, readCompressionFragment} from './jpg-range-core.mjs';
 
 const $ = id => document.getElementById(id);
 const low = $('minKB'), high = $('maxKB');
 const fmt = new Intl.NumberFormat('vi-VN');
 let measurement = null;
 let revision = 0;
+const initialRange = readCompressionFragment(location.hash);
+if (initialRange) { low.value = initialRange.low; high.value = initialRange.high; }
+const action = $('compressionAction');
+const actionLink = $('compressionLink');
 
 function status(text, state = '') {
+  action.hidden = true;
+  actionLink.removeAttribute('href');
   $('status').textContent = text;
   $('status').dataset.state = state;
 }
@@ -20,7 +26,16 @@ function render() {
   const result = checkRange(bytes, low.value, high.value);
   if (result === 'invalid') status('Nhập khoảng KB hợp lệ, với mức tối đa lớn hơn 0 và không nhỏ hơn mức tối thiểu.', 'error');
   if (result === 'below') status('JPG đọc được, nhưng dung lượng dưới mức tối thiểu. Chọn bản gốc có chất lượng cao hơn thay vì nén tiếp.', 'error');
-  if (result === 'above') status('JPG đọc được, nhưng dung lượng vượt mức tối đa. Nếu được phép nén, hãy lưu JPG rồi kiểm tra lại.', 'error');
+  if (result === 'above') {
+    const fragment = compressionFragment(low.value, high.value);
+    status(fragment
+      ? 'JPG đọc được, nhưng dung lượng vượt mức tối đa.'
+      : 'JPG vượt mức tối đa. Mức đã nhập nằm ngoài khoảng mục tiêu của công cụ nén.', 'error');
+    if (fragment) {
+      actionLink.href = 'nen-anh.html' + fragment;
+      action.hidden = false;
+    }
+  }
   if (result === 'in-range') status('JPG đọc được và nằm trong khoảng dung lượng. Kết quả này không xác nhận ảnh đạt toàn bộ yêu cầu hồ sơ.', 'success');
 }
 async function choose(file) {

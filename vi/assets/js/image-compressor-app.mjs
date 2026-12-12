@@ -1,6 +1,9 @@
+import { readCompressionFragment } from "./jpg-range-core.mjs";
 import { createCompressionRun } from "./analytics-core.mjs";
 import { emitCompressorEvent } from "./analytics.mjs";
 import {
+  MIN_TARGET_BYTES,
+  MAX_TARGET_BYTES,
   constrainDimensions,
   extensionForMime,
   formatBytes,
@@ -13,8 +16,6 @@ import {
 } from "./image-compressor-core.mjs";
 
 const MAX_INPUT_PIXELS = 60_000_000;
-const MIN_TARGET_BYTES = 10 * 1024;
-const MAX_TARGET_BYTES = 30 * 1024 * 1024;
 const MAX_DIMENSION_PASSES = 6;
 
 const elements = {
@@ -502,6 +503,17 @@ window.addEventListener("pagehide", event => {
   releaseObjectUrl("outputUrl");
 });
 
+const jpgRange = readCompressionFragment(location.hash);
+if (jpgRange) {
+  elements.targetPreset.value = "custom";
+  elements.targetUnit.value = "KB10";
+  elements.customTarget.value = jpgRange.high;
+  elements.outputFormat.value = "image/jpeg";
+  const help = document.getElementById("jpgRangeHelp");
+  help.querySelector("a").href = "kiem-tra-dung-luong-jpg.html" + location.hash;
+  help.classList.remove("hidden");
+  document.getElementById("photoDownloadHelp").classList.add("hidden");
+}
 syncTargetControls();
 syncFormatHint();
 setBusy(false);

@@ -4,6 +4,8 @@ export const SUPPORTED_IMAGE_TYPES = new Set([
   "image/webp",
 ]);
 
+export const MIN_TARGET_BYTES = 10 * 1024;
+export const MAX_TARGET_BYTES = 30 * 1024 * 1024;
 export const MAX_FILE_BYTES = 30 * 1024 * 1024;
 
 function requirePositiveNumber(value, label) {
