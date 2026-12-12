@@ -888,6 +888,7 @@ test("robots and sitemap describe only the Vietnamese site", () => {
     "dinh-dang-json.html", "kiem-tra-anh-the-200kb.html",
     "doi-kich-thuoc-logo-128x128.html", "kiem-tra-ten-tep-ho-so.html", "kiem-tra-dung-luong-tep-dinh-kem.html",
     "kiem-tra-jsonl.html",
+    "kiem-tra-kich-thuoc-anh.html",
   ];
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
     pages.map((page) => `https://vi.freetools.best/${page}`));
@@ -913,6 +914,7 @@ test("all Vietnamese pages expose complete indexable metadata", () => {
     "kiem-tra-ten-tep-ho-so.html",
     "kiem-tra-dung-luong-tep-dinh-kem.html",
     "kiem-tra-jsonl.html",
+    "kiem-tra-kich-thuoc-anh.html",
   ]) {
     const html = readViFile(page);
     assert.match(html, /<meta name="description" content="[^"]+">/);

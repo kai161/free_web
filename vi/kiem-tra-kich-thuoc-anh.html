@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://vi.freetools.best/kiem-tra-kich-thuoc-anh.html">
+<link rel="alternate" hreflang="vi-VN" href="https://vi.freetools.best/kiem-tra-kich-thuoc-anh.html">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="assets/image-size.css">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="FreeTools Việt">
+<meta property="og:title" content="Kiểm tra kích thước và tỷ lệ ảnh">
+<meta property="og:description" content="Xem chiều rộng × chiều cao theo pixel, so tỷ lệ 1:1, 16:9, 9:16 hoặc tỷ lệ tùy chỉnh. Không tải ảnh lên.">
+<meta property="og:url" content="https://vi.freetools.best/kiem-tra-kich-thuoc-anh.html">
+<title>Kiểm tra kích thước và tỷ lệ ảnh (px) | FreeTools Việt</title>
+<meta name="description" content="Đọc chiều rộng và chiều cao ảnh JPG, PNG, WebP theo pixel. Kiểm tra tỷ lệ 16:9, 9:16, 1:1 hoặc tỷ lệ riêng. Không tải ảnh lên máy chủ.">
+<script type="module" src="assets/js/image-size-app.mjs"></script>
+</head>
+<body><main>
+<nav aria-label="Điều hướng"><a href="/">Trang chủ FreeTools Việt</a></nav>
+<p class="eyebrow">FREETOOLS VIỆT · HÌNH ẢNH</p>
+<h1>Kiểm tra kích thước và tỷ lệ ảnh</h1>
+<p>Đọc chiều rộng, chiều cao theo pixel và kiểm tra ảnh có đúng tỷ lệ yêu cầu không. Ảnh được đọc ngay trong trình duyệt, không tải lên máy chủ.</p>
+
+<section aria-labelledby="tool">
+<h2 id="tool">Kiểm tra trước khi tải ảnh lên</h2>
+<noscript><p class="status">Cần bật JavaScript để đọc ảnh trên thiết bị.</p></noscript>
+<label for="imageFile">Chọn một ảnh</label>
+<input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="fileHelp">
+<p id="fileHelp" class="muted">JPG, PNG hoặc WebP, tối đa 16 MiB. Không sửa tệp gốc.</p>
+<div class="actions">
+<button type="button" id="sampleImage" class="secondary">Thử số đo mẫu</button>
+<button type="button" id="clearImage" class="secondary" hidden>Bỏ ảnh</button>
+</div>
+<fieldset>
+<legend>Tỷ lệ và kích thước yêu cầu</legend>
+<div class="fields">
+<div><label for="ratioPreset">Tỷ lệ ngang : dọc</label>
+<select id="ratioPreset">
+<option value="16:9">16:9 · Ngang</option>
+<option value="9:16">9:16 · Dọc</option>
+<option value="1:1">1:1 · Vuông</option>
+<option value="4:3">4:3 · Ngang</option>
+<option value="3:4">3:4 · Dọc</option>
+<option value="4:5">4:5 · Dọc</option>
+<option value="custom">Tùy chỉnh</option>
+</select></div>
+<div><label for="ratioTolerance">Mức khớp tỷ lệ</label>
+<select id="ratioTolerance">
+<option value="0">Đúng tuyệt đối</option>
+<option value="1">Cho phép lệch tối đa 1%</option>
+</select></div>
+</div>
+<div id="customRatio" class="fields" hidden>
+<div><label for="ratioWidth">Số phần ngang</label><input id="ratioWidth" inputmode="numeric" maxlength="5" value="16"></div>
+<div><label for="ratioHeight">Số phần dọc</label><input id="ratioHeight" inputmode="numeric" maxlength="5" value="9"></div>
+</div>
+<p class="muted">Nếu nơi nhận yêu cầu số pixel cụ thể, điền thêm một hoặc cả hai ô dưới đây.</p>
+<div class="fields">
+<div><label for="expectedWidth">Chiều rộng cần đúng (px)</label><input id="expectedWidth" inputmode="numeric" maxlength="6" placeholder="Không yêu cầu"></div>
+<div><label for="expectedHeight">Chiều cao cần đúng (px)</label><input id="expectedHeight" inputmode="numeric" maxlength="6" placeholder="Không yêu cầu"></div>
+</div>
+</fieldset>
+<p class="status" id="imageStatus" role="status">Chọn ảnh hoặc thử số đo mẫu.</p>
+<div id="measurement" hidden>
+<p><strong id="imageName"></strong></p>
+<dl class="metrics">
+<div class="metric"><dt>Rộng × cao</dt><dd id="dimensions"></dd></div>
+<div class="metric"><dt>Tỷ lệ thực</dt><dd id="actualRatio"></dd></div>
+<div class="metric"><dt>Định dạng đọc được</dt><dd id="imageFormat"></dd></div>
+</dl>
+<div aria-live="polite">
+<p class="status" id="ratioCheck"></p>
+<p class="status" id="sizeCheck" hidden></p>
+<p id="cropHint" hidden></p>
+</div>
+<img id="imagePreview" alt="Ảnh đã chọn, xem trước trên thiết bị" hidden>
+</div>
+</section>
+
+<section aria-labelledby="guide">
+<h2 id="guide">Tỷ lệ đúng chưa chắc đủ số pixel</h2>
+<p>Ảnh 1.280 × 720 và 1.920 × 1.080 đều là 16:9, nhưng nơi nhận có thể yêu cầu đúng 1.920 × 1.080 px. Khi chưa đúng tỷ lệ, công cụ gợi ý kích thước cắt lớn nhất theo pixel nguyên mà không phóng to.</p>
+<p>Độ lệch tỷ lệ được tính theo (rộng ÷ cao) so với tỷ lệ mục tiêu. Chọn “Đúng tuyệt đối” nếu biểu mẫu không ghi rõ độ lệch cho phép.</p>
+<p>Công cụ đọc kích thước theo chiều ảnh trình duyệt hiển thị, có thể áp dụng hướng xoay EXIF. Nơi nhận có thể xử lý hướng xoay khác; khi cần, hãy kiểm tra lại sau khi lưu ảnh theo đúng chiều. Công cụ không xác nhận một cổng cụ thể sẽ chấp nhận ảnh.</p>
+<p>Nếu chỉ vướng giới hạn dung lượng, dùng <a href="nen-anh.html">công cụ nén ảnh</a> rồi kiểm tra lại kích thước sau khi tải xuống.</p>
+</section>
+</main></body></html>
