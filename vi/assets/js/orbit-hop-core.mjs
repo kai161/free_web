@@ -65,3 +65,44 @@ export function hitSpike(run) {
     run.combo = 0;
     return 'blocked';
 }
+
+export const DAILY_WAVES = 20;
+const VIETNAM_OFFSET = 7 * 60 * 60 * 1000;
+
+export function dailyKey(epoch = Date.now()) {
+    return new Date(epoch + VIETNAM_OFFSET).toISOString().slice(0, 10);
+}
+
+export function makeDailyCourse(key) {
+    let state = 0x811c9dc5;
+    for (const ch of 'orbit-daily-v1:' + key) {
+        state = Math.imul(state ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+    }
+    // Separate seed stream so visuals, audio, and missed stars cannot change the layout.
+    const random = () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 0x100000000;
+    };
+    const course = makeCourse(random);
+    return Array.from({length:DAILY_WAVES}, () => nextWave(course));
+}
+
+export function dailyProgress(waves, angle) {
+    return waves.filter(wave => wave[0].t + .19 <= angle).length;
+}
+
+export function readDailyRecord(storage, key) {
+    try {
+        const record = JSON.parse(storage.getItem('orbit-daily-v1:' + key));
+        if (record && Number.isSafeInteger(record.best) && record.best >= 0)
+            return {best:record.best, cleared:record.cleared === true};
+    } catch {}
+    return {best:0, cleared:false};
+}
+
+export function saveDailyRecord(storage, key, score, cleared) {
+    const old = readDailyRecord(storage, key);
+    const record = {best:Math.max(old.best, score), cleared:old.cleared || cleared};
+    try { storage.setItem('orbit-daily-v1:' + key, JSON.stringify(record)); } catch {}
+    return record;
+}

@@ -4,10 +4,11 @@
 #share{margin-top:.55rem;padding:0 .8rem;font-size:.875rem;background:#222050;border-color:#bba9ea;color:#eeeaff}#share:focus-visible,#shareLink:focus-visible{outline:3px solid #7afde4;outline-offset:2px}#shareStatus{color:#e4e0ff;font-size:.8rem;margin:.3rem 0 0;max-width:25rem}#shareStatus:empty{display:none}#shareLink{pointer-events:auto;user-select:text;max-width:88%;width:19rem;margin-top:.25rem;padding:.3rem;color:#fff;background:#171636;border:1px solid #a89ed1;border-radius:.35rem}#shareLink[hidden]{display:none}
 #poster{margin-top:.55rem;padding:0 .8rem;font-size:.875rem;color:#092643;background:#82f4df;font-weight:800;border-color:#9bf8e7}#poster:focus-visible,#posterDialog button:focus-visible,#posterDownload:focus-visible{outline:3px solid #7afde4;outline-offset:2px}.result-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem}body.poster-open{touch-action:auto}#posterDialog{position:fixed;inset:0;margin:auto;width:min(92vw,29rem);max-height:90dvh;overflow:auto;z-index:3;border:1px solid #8271b8;border-radius:1rem;background:#171636;color:#f3efff;padding:.85rem 1rem;text-align:center;touch-action:auto;user-select:text}#posterDialog::backdrop{background:#08091ddd}#posterDialog h2{font-size:1rem;margin:.2rem 0 .6rem}#posterDialog p{font-size:.82rem;margin:.4rem 0}#posterImage{display:block;max-width:100%;max-height:50dvh;width:auto;height:auto;margin:auto;border-radius:.6rem;touch-action:auto;-webkit-touch-callout:default;user-select:auto}#posterImage[hidden],#posterDownload[hidden]{display:none}#posterDownload{display:inline-flex;align-items:center;padding:0 .8rem;min-height:42px;border-radius:50px;background:#7afde4;color:#092643;text-decoration:none;font-weight:750}#posterClose{padding:0 .8rem}
 #sub.shield-ready{color:#8df4ff;font-weight:750}#sub{min-height:1.25em}
+.game-modes{display:flex;justify-content:center;align-items:center;gap:.45rem}.game-modes button{flex-shrink:0}#go.with-daily{width:min(45%,165px);font-size:clamp(13px,4vw,17px);letter-spacing:0}#dailyMode{font-weight:750;padding:0 .65rem;max-width:49%;border-color:#d0b1fa;background:#302452;line-height:1.2}#dailyMode:focus-visible{outline:2px solid #89ffe5;outline-offset:2px}#dailyMode[hidden]{display:none}#tag.daily-tag{letter-spacing:.7px}#sub{padding:0 .35rem}
 </style>
 <canvas></canvas><main><header><b>★</b> 最高分 <span id=best>0</span><button id=pause aria-label="暂停" hidden>Ⅱ</button><button id=sound aria-label="音效"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id=waves d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/></svg></button></header>
 <div id=mid><small id=tag>ORBIT HOP</small><h1 id=title>星轨跳跃</h1><div id=score hidden></div><span id=sub></span><div class="result-actions"><button id=poster type=button hidden>生成战绩图</button><button id=share type=button hidden>分享挑战</button></div><p id=shareStatus role=status aria-live=polite></p><input id=shareLink type=text aria-label="游戏分享链接" readonly hidden></div>
-<footer><button id=go>开始游戏　▶</button><p id=tip>点击换轨　·　吃金星　·　躲尖刺</p></footer></main>
+<footer><div class="game-modes"><button id=go>开始游戏　▶</button><button type=button id=dailyMode hidden></button></div><p id=tip>点击换轨　·　吃金星　·　躲尖刺</p></footer></main>
 <dialog id=posterDialog aria-labelledby=posterTitle>
 <h2 id=posterTitle>朋友圈战绩图</h2>
 <p id=posterStatus role=status aria-live=polite></p>
@@ -17,24 +18,87 @@
 </dialog>
 <script type="module" src="assets/js/analytics.mjs"></script>
 <script type="module">
-import {SHIELD_STREAK,speedAt,makeCourse,nextWave,collectStar,missStar,hitSpike} from "./assets/js/orbit-hop-core.mjs";
+import {SHIELD_STREAK,speedAt,makeCourse,nextWave,collectStar,missStar,hitSpike,DAILY_WAVES,dailyKey,makeDailyCourse,dailyProgress,readDailyRecord,saveDailyRecord} from "./assets/js/orbit-hop-core.mjs";
 const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2,rand=Math.random;
 let W,H,Y,S,mode='ready',a=0,r=190,lane=190,pts=0,high=0,items=[],dust=[],last=0,time=0,muted=false,ac,course,run,notice="",noticeUntil=0;
 try{high=+localStorage.orbithigh||0}catch{} $('best').textContent=high;
+let dayId="",dayWaves=[],dayCursor=0,dayRecord={best:0,cleared:false},dayCleared=false;
+let dayStorage;try{dayStorage=window.localStorage}catch{}
+const copy={
+ ready:"星轨跳跃", play:"开始无尽 ▶", daily:"每日挑战 ◇", retry:"再挑战 ↻", classic:"返回无尽",
+ dailyName:"每日挑战", clear:"挑战完成", failed:"挑战结束", dailyBest:"当日最佳 ", passed:" · 已通关",
+ classicTip:"点击换轨 · 吃金星 · 躲尖刺", dailyTip:"每日 20 波，越南时间 0 点更新",
+};
+
 const sky=Array.from({length:230},()=>[rand(),rand(),rand()*1.5,rand()*6]);
 function size(){W=innerWidth;H=innerHeight;let box=$('mid').getBoundingClientRect();Y=box.y+box.height/2;S=Math.min(W/460,(H-(H<=500?110:174))/456,1.65);S=Math.max(.17,S);let d=Math.min(2,devicePixelRatio);c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(d,0,0,d,0,0)}
 window.addEventListener("resize",size);size();
 function tone(f,d=.12){if(muted||!ac)return;let o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.14,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(v).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
-function fillCourse(){while(course.t-a<5.05)items.push(...nextWave(course))}
+function fillCourse(){
+  if(dayId){
+    while(dayCursor<dayWaves.length&&dayWaves[dayCursor][0].t-a<5.05)items.push(...dayWaves[dayCursor++]);
+  }else while(course.t-a<5.05)items.push(...nextWave(course));
+}
 function hud(){
   const text=noticeUntil>time?notice:run.shield?SHIELD:STREAK(run.combo);
   if($('sub').textContent!==text)$('sub').textContent=text;
   $('sub').classList.toggle('shield-ready',run.shield);
+  if(dayId){
+    const tag=copy.dailyName+' '+dailyProgress(dayWaves,a)+'/'+DAILY_WAVES;
+    if($('tag').textContent!==tag)$('tag').textContent=tag;
+  }
 }
 const SHIELD="护盾已就绪 · 可挡一次尖刺", SHIELD_USED="护盾挡住了尖刺！", STREAK=n=>'连吃金星 '+n+'/'+SHIELD_STREAK+' · 集满得护盾';
-function show(m){mode=m;let play=m==='run';$('share').hidden=m!=='over';$('poster').hidden=m!=='over';$('shareStatus').textContent='';$('shareLink').hidden=true;$('pause').hidden=!play;$('go').hidden=play;$('title').hidden=play;$('score').hidden=!play;$('tag').textContent=play?'SCORE':m==='over'?'GAME OVER':'PAUSED';$('title').textContent=m==='over'?pts+' 分':'已暂停';$('go').textContent=m==='over'?'再来一局　↻':'继续游戏　▶';$('sub').textContent=play?'':m==='over'?'最高分 '+high:'';if(play)hud();else $('sub').classList.remove('shield-ready');$('tip').textContent=play?'轻触屏幕或按空格换轨':'点击换轨　·　吃金星　·　躲尖刺';size()}
-function start(){if(mode!=='paused'){pts=a=0;r=lane=190;items=[];dust=[];notice="";noticeUntil=0;run={pts:0,combo:0,shield:false};course=makeCourse(rand);fillCourse();$('score').textContent=0}show('run');tone(540)}
-function action(){if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume();if(mode!=='run')return start();lane=322-lane;tone(lane*2,.07)}
+const labels={score:"分数", end:"游戏结束", pause:"已暂停", again:"再来一局 ↻", resume:"继续游戏 ▶", unit:" 分", best:"最高分 ", how:"轻触屏幕或按空格换轨"};
+function show(m){
+  mode=m;
+  const play=m==='run', over=m==='over', ready=m==='ready', choose=ready||over;
+  $('share').hidden=$('poster').hidden=!over||!!dayId;
+  $('shareStatus').textContent='';$('shareLink').hidden=true;
+  $('pause').hidden=!play;$('go').hidden=play;$('title').hidden=play;$('score').hidden=!play;
+  $('dailyMode').hidden=!choose;$('dailyMode').textContent=dayId?copy.classic:copy.daily;
+  $('go').classList.toggle('with-daily',choose);
+  $('tag').classList.toggle('daily-tag',!!dayId);
+  $('tag').textContent=ready?'ORBIT HOP':play?labels.score:over?(dayId?(dayCleared?copy.clear:copy.failed):labels.end):labels.pause;
+  $('title').textContent=ready?copy.ready:over?pts+labels.unit:labels.pause;
+  $('go').textContent=ready?copy.play:over?(dayId?copy.retry:labels.again):labels.resume;
+  $('sub').textContent=over?(dayId?copy.dailyBest+dayRecord.best+(dayRecord.cleared?copy.passed:''):labels.best+high):'';
+  if(play)hud();else $('sub').classList.remove('shield-ready');
+  $('tip').textContent=play?labels.how:choose?copy.dailyTip:copy.classicTip;
+  size();
+}
+function start(daily=!!dayId){
+  if(mode!=='paused'){
+    dayId=daily?dailyKey():'';
+    dayWaves=daily?makeDailyCourse(dayId):[];dayCursor=0;dayCleared=false;
+    pts=a=0;r=lane=190;items=[];dust=[];notice="";noticeUntil=0;
+    run={pts:0,combo:0,shield:false};course=makeCourse(rand);
+    fillCourse();$('score').textContent=0;
+  }
+  show('run');tone(540);
+}
+function finish(cleared){
+  if(dayId){
+    dayCleared=cleared;
+    dayRecord=saveDailyRecord(dayStorage,dayId,pts,cleared);
+  }else{
+    high=Math.max(high,pts);$('best').textContent=high;
+    try{localStorage.orbithigh=high}catch{}
+  }
+  show('over');
+}
+function action(){
+  if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume();
+  if(mode!=='run')return start();
+  lane=322-lane;tone(lane*2,.07);
+}
+$('dailyMode').onclick=()=>{
+  if(mode!=='ready'&&mode!=='over')return;
+  if(dayId){dayId='';items=[];dust=[];show('ready');return}
+  if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume();
+  start(true);
+};
+show('ready');
 async function shareChallenge(){
  const button=$('share');
  if(mode!=='over'||button.disabled)return;
@@ -138,8 +202,7 @@ function step(dt){
         if(hitSpike(run)==='blocked'){
           o.gone=true;notice=SHIELD_USED;noticeUntil=time+1.1;burst('#65eaff');tone(260,.22);continue;
         }
-        burst('#ff527c');tone(100,.45);high=Math.max(high,pts);$('best').textContent=high;
-        try{localStorage.orbithigh=high}catch{}show('over');return;
+        burst('#ff527c');tone(100,.45);finish(false);return;
       }
       o.gone=true;
       const {mult,charged}=collectStar(run);
@@ -150,6 +213,7 @@ function step(dt){
     if(diff<-.18&&!o.gone){o.gone=true;if(!o.danger)missStar(run)}
   }
   items=items.filter(o=>!o.gone);
+  if(dayId&&dailyProgress(dayWaves,a)===DAILY_WAVES){burst('#65eaff');tone(900,.28);finish(true);return}
   fillCourse();hud();
 }
 function circle(x,y,r,col){g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=col;g.fill()}

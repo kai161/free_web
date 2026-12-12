@@ -62,3 +62,29 @@ test('missing a star resets the streak, not a shield that was already earned', (
   assert.equal(missStar(run),true);
   assert.equal(run.shield,true);
 });
+
+import { DAILY_WAVES, dailyKey, makeDailyCourse, dailyProgress, readDailyRecord, saveDailyRecord } from '../assets/js/orbit-hop-core.mjs';
+
+test('daily layout is stable for that Vietnam date and changes on the next date', () => {
+  const prior=dailyKey(Date.parse('2026-12-12T16:59:59Z'));
+  const after=dailyKey(Date.parse('2026-12-12T17:00:00Z'));
+  assert.equal(prior,'2026-12-12');
+  assert.equal(after,'2026-12-13');
+  const first=makeDailyCourse(prior), repeated=makeDailyCourse(prior), tomorrow=makeDailyCourse(after);
+  assert.deepEqual(first,repeated);
+  assert.notDeepEqual(first,tomorrow);
+  assert.equal(first.length,DAILY_WAVES);
+  assert.equal(dailyProgress(first,first.at(-1)[0].t),DAILY_WAVES-1);
+  assert.equal(dailyProgress(first,first.at(-1)[0].t+.20),DAILY_WAVES);
+});
+
+test('daily records keep best and clear independently, and do not change endless records', () => {
+  const cache=new Map([['orbithigh','40']]);
+  const store={getItem:key=>cache.get(key)??null,setItem:(key,v)=>cache.set(key,v)};
+  assert.deepEqual(readDailyRecord(store,'2026-12-12'),{best:0,cleared:false});
+  saveDailyRecord(store,'2026-12-12',31,false);
+  assert.deepEqual(saveDailyRecord(store,'2026-12-12',24,true),{best:31,cleared:true});
+  assert.deepEqual(readDailyRecord(store,'2026-12-13'),{best:0,cleared:false});
+  assert.equal(cache.get('orbithigh'),'40');
+  assert.deepEqual(saveDailyRecord(undefined,'2026-12-12',4,false),{best:4,cleared:false});
+});
