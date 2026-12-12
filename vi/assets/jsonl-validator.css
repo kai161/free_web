@@ -1,0 +1,12 @@
+.jsonl-workspace .code-editor { min-height: 12rem; }
+.jsonl-workspace [hidden] { display: none; }
+.jsonl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.jsonl-actions button, .jsonl-option, .jsonl-issues button { min-height: 44px; }
+.jsonl-option { display: flex; align-items: center; gap: .55rem; margin-block: .45rem; }
+.jsonl-option input { width: 1.15rem; height: 1.15rem; accent-color: var(--green); }
+.jsonl-hint { margin: .65rem 0 .2rem; font-size: .86rem; color: var(--muted); }
+.jsonl-issues { margin: 1rem 0 0; padding: 0; list-style: none; }
+.jsonl-issues li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; padding: .3rem 0; border-bottom: 1px solid var(--line); }
+.jsonl-issues button { font-weight: 700; }
+.jsonl-issues li span { flex: 1 1 10rem; font-size: .9rem; }
+.jsonl-workspace :focus-visible { outline: 2px solid #0b6b57; outline-offset: 3px; }

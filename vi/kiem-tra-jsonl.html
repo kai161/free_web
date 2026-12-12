@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra JSON Lines (JSONL/NDJSON) theo từng dòng | FreeTools Việt</title>
+    <meta name="description" content="Kiểm tra cú pháp JSON Lines và NDJSON ngay trong trình duyệt. Đếm bản ghi, tìm và nhảy đến dòng lỗi, không tải dữ liệu lên.">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <meta name="theme-color" content="#0b6b57">
+    <link rel="canonical" href="https://vi.freetools.best/kiem-tra-jsonl.html">
+    <link rel="alternate" hreflang="vi-VN" href="https://vi.freetools.best/kiem-tra-jsonl.html">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/styles.css">
+    <link rel="stylesheet" href="assets/jsonl-validator.css">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:site_name" content="FreeTools Việt">
+    <meta property="og:title" content="Kiểm tra JSON Lines (JSONL/NDJSON)">
+    <meta property="og:description" content="Kiểm tra từng bản ghi JSON và tìm dòng lỗi ngay trên thiết bị.">
+    <meta property="og:url" content="https://vi.freetools.best/kiem-tra-jsonl.html">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Kiểm tra JSON Lines (JSONL/NDJSON) — FreeTools Việt",
+        "url": "https://vi.freetools.best/kiem-tra-jsonl.html",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "vi-VN",
+        "description": "Kiểm tra cú pháp JSON Lines theo từng dòng ngay trong trình duyệt, không tải dữ liệu lên.",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "VND"}
+    }
+    </script>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav" aria-label="Điều hướng chính">
+            <a class="brand" href="index.html" aria-label="FreeTools Việt — Trang chủ"><span class="brand-mark" aria-hidden="true">VI</span><span>FreeTools Việt</span></a>
+            <div class="nav-links">
+                <a class="nav-link" href="index.html">Trang chủ</a>
+                <a class="nav-link" href="nen-anh.html">Nén ảnh</a>
+                <a class="nav-link" href="dinh-dang-json.html">Định dạng JSON</a>
+                <a class="nav-link active" aria-current="page" href="kiem-tra-jsonl.html">Kiểm tra JSONL</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="wrap tool-page">
+        <nav class="breadcrumb" aria-label="Đường dẫn">
+            <a href="index.html">Trang chủ</a><span aria-hidden="true">/</span><span>Kiểm tra JSON Lines</span>
+        </nav>
+        <section class="tool-intro json-intro">
+            <div>
+                <p class="eyebrow">JSON Lines · NDJSON</p>
+                <h1>Kiểm tra JSON Lines, tìm đúng dòng lỗi</h1>
+                <p class="lead">Mỗi dòng phải chứa đúng một giá trị JSON. Dán dữ liệu, xem số dòng hợp lệ rồi chọn dòng lỗi để sửa ngay trong ô nhập.</p>
+            </div>
+            <p class="privacy-note"><span aria-hidden="true">◇</span><span><strong>Riêng tư:</strong> Không tải nội dung lên, không lưu bản sao.</span></p>
+        </section>
+
+        <section class="json-workspace jsonl-workspace" aria-label="Công cụ kiểm tra JSON Lines">
+            <article class="json-panel" aria-labelledby="jsonl-source-title">
+                <div class="panel-heading">
+                    <div><p class="eyebrow">Dữ liệu gốc</p><h2 id="jsonl-source-title">Dán các bản ghi JSON</h2></div>
+                </div>
+                <label class="field-label" for="jsonlSource">Nội dung JSON Lines</label>
+                <textarea id="jsonlSource" class="code-editor" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder='{"id":1}&#10;{"id":2}' aria-describedby="jsonlInputHint"></textarea>
+                <p class="jsonl-hint" id="jsonlInputHint">Tối đa 1.000.000 đơn vị văn bản (UTF-16) mỗi lần kiểm tra. Công cụ không định dạng lại dữ liệu.</p>
+                <label class="jsonl-option" for="jsonlIgnoreBlank">
+                    <input type="checkbox" id="jsonlIgnoreBlank"> Bỏ qua dòng trống
+                </label>
+                <div class="jsonl-actions">
+                    <button class="button" type="button" id="jsonlCheck">Kiểm tra</button>
+                    <button class="text-button" type="button" id="jsonlSample">Thử ví dụ có lỗi</button>
+                    <button class="text-button" type="button" id="jsonlClear">Xóa nội dung</button>
+                </div>
+                <noscript><p>Cần bật JavaScript để kiểm tra dữ liệu cục bộ.</p></noscript>
+            </article>
+            <article class="json-panel" aria-labelledby="jsonl-result-title">
+                <div class="panel-heading">
+                    <div><p class="eyebrow">Kết quả kiểm tra</p><h2 id="jsonl-result-title">Dòng hợp lệ và dòng lỗi</h2></div>
+                </div>
+                <div class="json-validation" id="jsonlStatus" role="status" aria-live="polite">Dán dữ liệu rồi chọn Kiểm tra.</div>
+                <div class="json-metrics" id="jsonlMetrics" hidden aria-label="Thống kê JSON Lines">
+                    <div class="metric"><span>Tổng số dòng</span><strong id="jsonlLineCount">0</strong></div>
+                    <div class="metric"><span>Hợp lệ</span><strong id="jsonlValidCount">0</strong></div>
+                    <div class="metric"><span>Có lỗi</span><strong id="jsonlInvalidCount">0</strong></div>
+                    <div class="metric"><span>Đã bỏ qua</span><strong id="jsonlIgnoredCount">0</strong></div>
+                </div>
+                <ul id="jsonlIssues" class="jsonl-issues" hidden aria-label="Các dòng lỗi"></ul>
+                <p id="jsonlTruncated" class="jsonl-hint" hidden></p>
+            </article>
+        </section>
+
+        <article class="content-card">
+            <p class="eyebrow">Dành cho dữ liệu, log và API</p>
+            <h2>JSON Lines khác JSON thông thường thế nào?</h2>
+            <p>JSON Lines (JSONL) và NDJSON lưu các bản ghi độc lập trên từng dòng. Ví dụ, hai đối tượng trên hai dòng có thể hợp lệ ở đây nhưng không phải là một tài liệu JSON duy nhất. Nếu dữ liệu là một đối tượng hoặc mảng viết trên nhiều dòng, hãy dùng <a href="dinh-dang-json.html">công cụ định dạng JSON</a>.</p>
+        </article>
+        <section class="faq" aria-labelledby="faq-title">
+            <h2 id="faq-title">Câu hỏi thường gặp</h2>
+            <details>
+                <summary>Dòng trống và dấu xuống dòng được tính thế nào?</summary>
+                <p>Dòng chỉ có dấu cách hoặc tab bị báo lỗi theo mặc định. Nếu chọn bỏ qua dòng trống, chúng vẫn được tính trong số dòng để vị trí lỗi không thay đổi. Một dấu xuống dòng kết thúc bản ghi cuối không tạo thêm dòng trống. Công cụ chấp nhận LF và CRLF.</p>
+            </details>
+            <details>
+                <summary>Công cụ kiểm tra được những gì?</summary>
+                <p>Công cụ kiểm tra cú pháp từng giá trị JSON. Công cụ không kiểm tra cấu trúc trường dữ liệu, tính duy nhất của khóa hay mã hóa tệp gốc. Kết quả không thay đổi các bản ghi hoặc số dài.</p>
+            </details>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">VI</span><span>FreeTools Việt</span></a>
+            <p>Nội dung được xử lý trên thiết bị của bạn.</p>
+            <nav class="footer-links" aria-label="Thông tin trang web"><a href="quyen-rieng-tu.html">Quyền riêng tư</a><a href="gioi-thieu.html">Giới thiệu</a></nav>
+        </div>
+    </footer>
+    <script type="module" src="assets/js/jsonl-validator-app.mjs"></script>
+</body>
+</html>
