@@ -15,7 +15,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Kiểm tra tổng dung lượng tệp đính kèm | FreeTools Việt</title>
-<meta name="description" content="Kiểm tra giới hạn từng tệp và tổng dung lượng của hồ sơ cùng lúc. Thấy số byte vượt và thử bỏ tệp, không đọc nội dung hay tải tệp lên.">
+<meta name="description" content="Kiểm tra giới hạn từng tệp và tổng dung lượng của hồ sơ cùng lúc. Xem số byte vượt và kích thước tối đa khi thay một tệp, không đọc nội dung hay tải tệp lên.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef5f1;color:#173533;font:1rem/1.55 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1{font-size:clamp(1.85rem,6vw,3rem);line-height:1.15;margin:.6rem 0}h2{font-size:1.25rem}a{color:#07584c}section{background:#fff;border:1px solid #b7cec3;border-radius:.8rem;margin-top:1.2rem;padding:clamp(.9rem,3vw,1.5rem)}.eyebrow{font-size:.79rem;letter-spacing:.08em;font-weight:800}.fields{display:grid;gap:.9rem;grid-template-columns:repeat(2,minmax(0,1fr))}.limit{display:grid;gap:.4rem;grid-template-columns:minmax(0,1fr) 4.5rem}.label{font-weight:700;display:block;margin-bottom:.2rem}input,select,button{font:inherit;color:inherit;max-width:100%;padding:.38rem .5rem;border:1px solid #527569;border-radius:.4rem;background:#fff}input[type=file]{display:block;width:100%}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #016f63;outline-offset:2px}.status{background:#eef5f1;padding:.65rem;border-radius:.4rem}.status[data-state=over],li[data-state=over]{color:#86271d}.list{list-style:none;padding:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.5rem;border-top:1px solid #d0ded5;padding:.5rem 0}.list strong,.list small{display:block;overflow-wrap:anywhere}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.55rem}[hidden]{display:none!important}@media(max-width:520px){.fields{grid-template-columns:1fr}}
 </style>
@@ -42,6 +42,7 @@
 <section aria-labelledby="guide">
 <h2 id="guide">Khi từng tệp vừa giới hạn nhưng cả bộ quá lớn</h2>
 <p>Ở bước đính kèm minh chứng, một <a href="https://hethongtuyensinh.ussh.edu.vn/tuyen-sinh/file/6a13d132f8d1c7bad99be9ef/hd_tss_thi%20sinh_ussh.pdf#page=10">hướng dẫn tuyển sinh của Trường Đại học Khoa học Xã hội và Nhân văn</a> nêu tối đa 5 ảnh/PDF, không quá 8 MB mỗi tệp và 20 MB cho cả bộ. Mục “Cung cấp thông tin cho cơ quan nhà nước” trong <a href="https://congan.gialai.gov.vn/vi/news/trien-khai-cong-tac/cong-an-phuong-hoai-nhon-nam-huong-dan-tich-hop-thong-tin-tren-ung-dung-vneid-16446.html">hướng dẫn VNeID của Công an phường Hoài Nhơn Nam</a> là một ví dụ khác: tổng tối đa 3,5 MB. Hãy đối chiếu với nơi bạn sẽ gửi; công cụ không xác nhận hồ sơ hợp lệ.</p>
+<p>Khi bộ tệp quá lớn, mỗi dòng cho biết dung lượng tối đa nếu chỉ thay tệp đó. Ví dụ: với tổng 3,5 MB, nếu hai tệp khác chiếm 1,8 MB và 1,1 MB, tệp thay thế còn tối đa 600.000 byte. Sau khi lưu tệp mới, hãy chọn lại cả bộ để kiểm tra.</p>
 <p>Nút “Bỏ khỏi lượt thử” chỉ loại một tệp khỏi phép tính, không xóa tệp trên thiết bị. Công cụ không kiểm tra định dạng, nội dung hoặc dung lượng sau khi hệ thống đóng gói hồ sơ.</p>
 </section>
 </main>
@@ -88,6 +89,19 @@ function render(focusPosition=-1) {
     name.textContent=row.name;
     note.textContent=format(BigInt(row.size))+(result.over[i]?" · vượt "+format(result.over[i]):"");
     box.append(name,note);
+    const hint = !bad && !badCount ? result.replacement[i] : null;
+    if (hint) {
+      const detail = document.createElement("small");
+      detail.dataset.replacement = hint.reason || "possible";
+      detail.textContent = hint.reason === "count"
+        ? "Thay tệp này vẫn vượt số tệp cho phép."
+        : hint.reason === "other-file"
+          ? "Chỉ thay tệp này không đủ: còn tệp khác vượt giới hạn riêng."
+          : hint.reason === "no-space"
+            ? "Các tệp còn lại đã dùng hết hoặc vượt giới hạn tổng."
+            : "Nếu chỉ thay tệp này: tối đa " + format(hint.maximum) + ".";
+      box.append(detail);
+    }
     const button=document.createElement("button");
     button.type="button";button.textContent="Bỏ khỏi lượt thử";
     button.setAttribute("aria-label","Bỏ khỏi lượt thử: "+row.name);

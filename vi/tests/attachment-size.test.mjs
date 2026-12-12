@@ -43,3 +43,17 @@ test("empty count disables the limit; fractional and out-of-range counts fail", 
   assert.equal(countLimit("5"),5);
   for(const n of ["0","5.5","-1","101","1e2"])assert.throws(()=>countLimit(n),RangeError);
 });
+
+test("replacement budget is exact for total-only and combined limits", () => {
+  assert.deepEqual(summarize([1_800_000,1_100_000,900_000], null, limitBytes("3,5","MB")).replacement[2], {maximum:600_000n});
+  assert.deepEqual(summarize([8e6,8e6,4.5e6], 8_000_000n, 20_000_000n).replacement[2], {maximum:4_000_000n});
+  assert.deepEqual(summarize([9e6,1e6], 8_000_000n, null).replacement[0], {maximum:8_000_000n});
+  assert.deepEqual(summarize([9e6,1e6], 8_000_000n, 15_000_000n).replacement[0], {maximum:8_000_000n});
+});
+test("does not propose a replacement if another file, the total or count still blocks it", () => {
+  assert.deepEqual(summarize([9e6,7.5e6,3e6],8_000_000n,20_000_000n).replacement[2], {reason:"other-file"});
+  assert.deepEqual(summarize([2e6,1.5e6,9e5],null,3_500_000n).replacement[2], {reason:"no-space"});
+  assert.deepEqual(summarize([2e6,1.8e6,9e5],null,3_500_000n).replacement[2], {reason:"no-space"});
+  assert.deepEqual(summarize([1e6,1.5e6],null,1_000_000n,1).replacement[1], {reason:"count"});
+  assert.deepEqual(summarize([2e6,1.5e6],2_000_000n,3_500_000n).replacement,[null,null]);
+});

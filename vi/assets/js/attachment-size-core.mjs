@@ -29,10 +29,20 @@ export function summarize(sizes, perFile, totalCap, maxCount = null) {
   });
   const total = bytes.reduce((acc, n) => acc + n, 0n);
   const over = bytes.map(n => perFile !== null && n > perFile ? n - perFile : 0n);
+  const overCount = over.filter(n => n > 0n).length;
+  const countOver = maxCount === null ? 0 : Math.max(0, bytes.length - maxCount);
+  const totalOver = totalCap !== null && total > totalCap ? total - totalCap : 0n;
+  const replacement = bytes.map((size, i) => {
+    if (countOver) return {reason:"count"};
+    if (!totalOver && !overCount) return null;
+    if (overCount > (over[i] > 0n ? 1 : 0)) return {reason:"other-file"};
+    const remaining = totalCap === null ? null : totalCap - (total - size);
+    if (remaining !== null && remaining <= 0n) return {reason:"no-space"};
+    const maximum = remaining === null || (perFile !== null && perFile < remaining) ? perFile : remaining;
+    return {maximum};
+  });
   return {
-    total, over, overCount: over.filter(n => n > 0n).length,
-    countOver: maxCount === null ? 0 : Math.max(0, bytes.length - maxCount),
-    emptyCount: bytes.filter(n => n === 0n).length,
-    totalOver: totalCap !== null && total > totalCap ? total - totalCap : 0n,
+    total, over, overCount, countOver, replacement,
+    emptyCount: bytes.filter(n => n === 0n).length, totalOver,
   };
 }
