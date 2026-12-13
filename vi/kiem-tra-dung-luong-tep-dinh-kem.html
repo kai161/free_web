@@ -131,7 +131,7 @@ function render(focusPosition=-1, focusRow=null) {
   }
   if(focusButton){focusButton.focus()}
   else if(focusPosition>=0){
-    (list.children[Math.min(focusPosition,list.children.length-1)]?.querySelector("button")||picker).focus();
+    (list.children[Math.min(focusPosition,list.children.length-1)]?.querySelector("button:not([data-swap])")||picker).focus();
   }
 }
 replacementPicker.addEventListener("change",()=>{
