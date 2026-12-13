@@ -1373,3 +1373,11 @@ select {
 .orbit-promo-play{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.45rem .9rem;background:#7afde4;color:#122437;border-radius:.65rem;font-weight:800;text-decoration:none}
 .orbit-promo-play:focus-visible{outline:3px solid white;outline-offset:3px}
 @media(max-width:640px){.orbit-promo{grid-template-columns:1fr}.orbit-promo img{display:none}}
+
+/* Place document checks before the promotional card on narrow screens. */
+.photo-quicklinks { display: none; }
+@media (max-width: 720px) {
+    .photo-quicklinks { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .55rem; }
+    .photo-quicklinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .62rem; border: 1px solid currentColor; border-radius: .5rem; color: #07584c; background: white; font-size: .9rem; font-weight: 700; }
+    .photo-quicklinks a:focus-visible { outline: 3px solid #07584c; outline-offset: 3px; }
+}
