@@ -1,5 +1,5 @@
 import {signatureMime, MAX_FILE_BYTES} from './image-size-core.mjs';
-import {checkRange, compressionFragment, readCompressionFragment} from './jpg-range-core.mjs';
+import {checkRange, parseRange, compressionFragment, readCompressionFragment} from './jpg-range-core.mjs';
 
 const $ = id => document.getElementById(id);
 const low = $('minKB'), high = $('maxKB');
@@ -18,6 +18,12 @@ function status(text, state = '') {
   $('status').dataset.state = state;
 }
 function render() {
+  const range = parseRange(low.value, high.value);
+  const preview = $('effectiveLimits');
+  const summary = range
+    ? `Khoảng áp dụng: ${fmt.format(range.min)}–${fmt.format(range.max)} byte.`
+    : 'Chưa có khoảng dung lượng hợp lệ.';
+  if (preview.textContent !== summary) preview.textContent = summary;
   if (!measurement) return;
   const { bytes, width, height } = measurement;
   $('fileSize').textContent = fmt.format(bytes) + ' byte';
@@ -67,3 +73,5 @@ $('file').addEventListener('change', e => choose(e.currentTarget.files[0]));
 $('clear').addEventListener('click', () => { $('file').value = ''; choose(); $('file').focus(); });
 $('hskPreset').addEventListener('click', () => { low.value='20'; high.value='500'; render(); });
 for (const field of [low,high]) field.addEventListener('input',render);
+
+render();

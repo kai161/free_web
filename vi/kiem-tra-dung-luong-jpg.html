@@ -30,10 +30,11 @@
 <input type="file" id="file" accept="image/jpeg,.jpg,.jpeg" aria-describedby="filehelp">
 <p id="filehelp" class="muted">Giới hạn đọc của công cụ: 16 MiB. Công cụ kiểm tra dữ liệu ảnh, không chỉ tên tệp.</p>
 <fieldset><legend>Khoảng dung lượng bao gồm hai mốc</legend>
-<div class="fields"><div><label for="minKB">Tối thiểu (KB)</label><input id="minKB" inputmode="decimal" maxlength="9" value="20"></div>
-<div><label for="maxKB">Tối đa (KB)</label><input id="maxKB" inputmode="decimal" maxlength="9" value="500"></div></div>
+<div class="fields"><div><label for="minKB">Tối thiểu (KB)</label><input id="minKB" aria-describedby="kbHelp" inputmode="decimal" maxlength="9" value="20"></div>
+<div><label for="maxKB">Tối đa (KB)</label><input id="maxKB" aria-describedby="kbHelp" inputmode="decimal" maxlength="9" value="500"></div></div>
+<p id="effectiveLimits" role="status" class="muted"></p>
 <div class="actions"><button type="button" id="hskPreset" class="secondary">HSK Đại học Vinh: 20–500 KB</button><button type="button" id="clear" class="secondary" hidden>Bỏ ảnh</button></div>
-<p class="muted">Công cụ dùng 1 KB = 1.000 byte. Có thể dùng dấu phẩy hoặc dấu chấm cho phần thập phân. Không xác nhận cách cổng đăng ký tính KB.</p>
+<p id="kbHelp" class="muted">1 KB = 1.000 byte. Nhập 2000 cho hai nghìn KB, không dùng dấu phân cách hàng nghìn. Dấu phẩy hoặc dấu chấm là dấu thập phân. Không xác nhận cách cổng đăng ký tính KB.</p>
 </fieldset>
 <p id="status" class="status" role="status">Chọn một tệp JPG để bắt đầu.</p>
 <p id="compressionAction" hidden>Nếu nơi nhận cho phép nén: <a id="compressionLink">Mở công cụ nén với giới hạn JPG này</a>. Sau khi tải ảnh, hãy kiểm tra lại cả mức tối thiểu và tối đa.</p>
