@@ -131,8 +131,8 @@
                         <select id="targetPreset" aria-describedby="targetHelp">
                             <option value="100kb">Tối đa 100KB (100.000 byte)</option>
                             <option value="200kb" selected>Tối đa 200KB (200.000 byte)</option>
-                            <option value="1mb">Tối đa 1MB</option>
-                            <option value="2mb">Tối đa 2MB</option>
+                            <option value="1mb">Tối đa 1 MiB (1.048.576 byte)</option>
+                            <option value="2mb">Tối đa 2 MiB (2.097.152 byte)</option>
                             <option value="custom">Tùy chọn</option>
                         </select>
                     </div>
@@ -160,6 +160,7 @@
                 </div>
 
                 <p class="compressor-note" id="targetHelp">Mức nhanh 100KB và 200KB tương ứng 100.000 và 200.000 byte. Nếu cổng nhận tính 1 KB = 1.000 byte, chọn KB (1.000) trong mục Tùy chọn. KiB = 1.024 byte; MiB = 1.048.576 byte.</p>
+                <p><button class="button secondary" type="button" id="strictTwoMB">Dưới 2 MB (1.999.999 byte)</button></p>
                 <button class="button full-width" id="compressButton" type="button" disabled>Nén ảnh</button>
                 <div class="status" id="statusRegion" role="status" aria-live="polite" data-state="idle">
                     Chọn một ảnh để bắt đầu.

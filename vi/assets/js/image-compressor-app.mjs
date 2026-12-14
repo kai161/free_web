@@ -1,4 +1,5 @@
 import { readCompressionFragment } from "./jpg-range-core.mjs";
+import { STRICT_2_MB_BYTES } from "./decimal-limits.mjs";
 import { createCompressionRun } from "./analytics-core.mjs";
 import { emitCompressorEvent } from "./analytics.mjs";
 import {
@@ -23,6 +24,7 @@ const elements = {
   dropZone: document.getElementById("dropZone"),
   fileName: document.getElementById("fileName"),
   targetPreset: document.getElementById("targetPreset"),
+  strictTwoMB: document.getElementById("strictTwoMB"),
   customTargetGroup: document.getElementById("customTargetGroup"),
   customTarget: document.getElementById("customTarget"),
   targetUnit: document.getElementById("targetUnit"),
@@ -93,6 +95,7 @@ function setBusy(busy) {
   state.busy = busy;
   elements.fileInput.disabled = busy;
   elements.targetPreset.disabled = busy;
+  elements.strictTwoMB.disabled = busy;
   const customTargetActive = elements.targetPreset.value === "custom";
   elements.customTarget.disabled = busy || !customTargetActive;
   elements.targetUnit.disabled = busy || !customTargetActive;
@@ -459,6 +462,14 @@ for (const eventName of ["dragleave", "drop"]) {
 
 elements.dropZone.addEventListener("drop", event => {
   if (!state.busy) handleSelectedFile(event.dataTransfer?.files?.[0]);
+});
+
+elements.strictTwoMB.addEventListener("click", () => {
+  if (state.busy) return;
+  elements.targetPreset.value = "custom";
+  elements.targetUnit.value = "KB10";
+  elements.customTarget.value = String(STRICT_2_MB_BYTES / 1000);
+  elements.targetPreset.dispatchEvent(new Event("change"));
 });
 
 elements.targetPreset.addEventListener("change", () => {

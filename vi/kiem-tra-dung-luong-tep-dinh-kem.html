@@ -36,7 +36,7 @@
 </div>
 <p><label class="label" for="maxCount">Số tệp tối đa (không bắt buộc)</label><input id="maxCount" inputmode="numeric" maxlength="3" placeholder="Không đặt" aria-describedby="unit-help"></p>
 <p id="unit-help">1 KB = 1.000 byte; 1 MB = 1.000.000 byte. Nếu nơi nhận cho số byte, chọn “byte”. Bỏ trống giới hạn bạn không cần kiểm tra.</p>
-<div class="actions"><button type="button" id="sample">Thử dữ liệu mẫu</button><button type="button" id="clear" hidden>Xóa danh sách</button></div>
+<div class="actions"><button type="button" id="strictTwoMB">Mỗi tệp dưới 2 MB (1.999.999 byte)</button><button type="button" id="sample">Thử dữ liệu mẫu</button><button type="button" id="clear" hidden>Xóa danh sách</button></div>
 <p id="status" class="status" role="status" aria-live="polite">Chọn tệp hoặc thử dữ liệu mẫu.</p>
 <ul id="list" class="list" aria-label="Kết quả theo từng tệp, lớn nhất trước"></ul>
 </section>
@@ -48,6 +48,7 @@
 </section>
 </main>
 <script type="module">
+import {STRICT_2_MB_BYTES} from "./assets/js/decimal-limits.mjs";
 import {limitBytes,countLimit,summarize} from "./assets/js/attachment-size-core.mjs";
 const get=id=>document.getElementById(id), picker=get("files"), list=get("list"), status=get("status"), clear=get("clear");
 const format=n=>n.toLocaleString("vi-VN")+" byte";
@@ -152,6 +153,11 @@ picker.addEventListener("change",()=>{
   sample=false;problem="";rows=[];
   if(files.length>100)problem="Chỉ chọn tối đa 100 tệp trong một lượt.";
   else rows=files.map(({name,size})=>({name,size}));
+  render();
+});
+get("strictTwoMB").addEventListener("click",()=>{
+  get("perUnit").value="B";
+  get("per").value=String(STRICT_2_MB_BYTES);
   render();
 });
 get("sample").addEventListener("click",()=>{
