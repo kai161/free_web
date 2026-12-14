@@ -17,7 +17,7 @@
 <title>Kiểm tra tổng dung lượng tệp đính kèm | FreeTools Việt</title>
 <meta name="description" content="Kiểm tra giới hạn từng tệp và tổng dung lượng của hồ sơ cùng lúc. Xem số byte vượt và kích thước tối đa khi thay một tệp, không đọc nội dung hay tải tệp lên.">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef5f1;color:#173533;font:1rem/1.55 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1{font-size:clamp(1.85rem,6vw,3rem);line-height:1.15;margin:.6rem 0}h2{font-size:1.25rem}a{color:#07584c}section{background:#fff;border:1px solid #b7cec3;border-radius:.8rem;margin-top:1.2rem;padding:clamp(.9rem,3vw,1.5rem)}.eyebrow{font-size:.79rem;letter-spacing:.08em;font-weight:800}.fields{display:grid;gap:.9rem;grid-template-columns:repeat(2,minmax(0,1fr))}.limit{display:grid;gap:.4rem;grid-template-columns:minmax(0,1fr) 4.5rem}.label{font-weight:700;display:block;margin-bottom:.2rem}input,select,button{font:inherit;color:inherit;max-width:100%;padding:.38rem .5rem;border:1px solid #527569;border-radius:.4rem;background:#fff}input[type=file]{display:block;width:100%}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #016f63;outline-offset:2px}.status{background:#eef5f1;padding:.65rem;border-radius:.4rem}.status[data-state=over],li[data-state=over]{color:#86271d}.list{list-style:none;padding:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.5rem;border-top:1px solid #d0ded5;padding:.5rem 0}.row-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem;max-width:13rem}.list strong,.list small{display:block;overflow-wrap:anywhere}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.55rem}[hidden]{display:none!important}@media(max-width:520px){.fields,.list li{grid-template-columns:1fr}.row-actions{justify-content:flex-start;max-width:none}}
+*{box-sizing:border-box}body{margin:0;background:#eef5f1;color:#173533;font:1rem/1.55 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1{font-size:clamp(1.85rem,6vw,3rem);line-height:1.15;margin:.6rem 0}h2{font-size:1.25rem}a{color:#07584c}section{background:#fff;border:1px solid #b7cec3;border-radius:.8rem;margin-top:1.2rem;padding:clamp(.9rem,3vw,1.5rem)}.eyebrow{font-size:.79rem;letter-spacing:.08em;font-weight:800}.fields{display:grid;gap:.9rem;grid-template-columns:repeat(2,minmax(0,1fr))}.limit{display:grid;gap:.4rem;grid-template-columns:minmax(0,1fr) 4.5rem}.label{font-weight:700;display:block;margin-bottom:.2rem}input,select,button{font:inherit;color:inherit;max-width:100%;padding:.38rem .5rem;border:1px solid #527569;border-radius:.4rem;background:#fff}input[type=file]{display:block;width:100%}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #016f63;outline-offset:2px}.status{background:#eef5f1;padding:.65rem;border-radius:.4rem}.status[data-state=over],li[data-state=over],li[data-state=empty]{color:#86271d}input[aria-invalid=true]{border-color:#86271d}.list{list-style:none;padding:0}.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.5rem;border-top:1px solid #d0ded5;padding:.5rem 0}.row-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem;max-width:13rem}.list strong,.list small{display:block;overflow-wrap:anywhere}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.55rem}[hidden]{display:none!important}@media(max-width:520px){.fields,.list li{grid-template-columns:1fr}.row-actions{justify-content:flex-start;max-width:none}}
 </style>
 </head>
 <body><main>
@@ -59,16 +59,21 @@ function render(focusPosition=-1, focusRow=null) {
   list.replaceChildren();
   clear.hidden=!rows.length&&!problem&&!sample;
   status.dataset.state="idle";
+  let per=null,total=null,max=null,badPer=false,badTotal=false,badCount=false,result;
+  try{per=limitBytes(get("per").value,get("perUnit").value)}catch{badPer=true}
+  try{total=limitBytes(get("total").value,get("totalUnit").value)}catch{badTotal=true}
+  try{max=countLimit(get("maxCount").value)}catch{badCount=true}
+  for(const [id,bad] of [["per",badPer],["total",badTotal],["maxCount",badCount]]){
+    if(bad)get(id).setAttribute("aria-invalid","true");
+    else get(id).removeAttribute("aria-invalid");
+  }
+  const bad=badPer||badTotal||badCount;
+  const hasLimits=per!==null||total!==null||max!==null;
   if(problem||!rows.length) {
     status.textContent=problem||"Chọn tệp hoặc thử dữ liệu mẫu.";
     if(focusPosition>=0)picker.focus();
     return;
   }
-  let per=null,total=null,max=null,bad=false,badCount=false,result;
-  try{per=limitBytes(get("per").value,get("perUnit").value)}catch{bad=true}
-  try{total=limitBytes(get("total").value,get("totalUnit").value)}catch{bad=true}
-  try{max=countLimit(get("maxCount").value)}catch{badCount=true}
-  if(bad){per=null;total=null}
   try{result=summarize(rows.map(row=>row.size),per,total,max)}catch{
     status.textContent="Không đọc được dung lượng của một tệp.";
     status.dataset.state="over";return;
@@ -80,20 +85,21 @@ function render(focusPosition=-1, focusRow=null) {
   const empty=result.emptyCount?" "+result.emptyCount+" tệp có 0 byte.":"";
   const count=max===null?"":result.countOver?" Vượt giới hạn số tệp: "+result.countOver+" tệp.":" Không vượt giới hạn số tệp ("+max+").";
   status.textContent=headline+each+combined+count+empty
-    +(bad?" Kiểm tra lại giới hạn dung lượng: nhập một số dương quy đổi được thành byte nguyên.":"")
-    +(badCount?" Số tệp tối đa phải là số nguyên từ 1 đến 100.":"")
-    +(!bad&&!badCount&&per===null&&total===null&&max===null?" Chưa đặt giới hạn.":"");
-  status.dataset.state=bad||badCount||result.overCount||result.totalOver||result.countOver?"over":"ready";
+    +(badPer?" Chưa kiểm tra giới hạn mỗi tệp: nhập dung lượng hợp lệ.":"")
+    +(badTotal?" Chưa kiểm tra giới hạn cả bộ tệp: nhập dung lượng hợp lệ.":"")
+    +(badCount?" Chưa kiểm tra số tệp tối đa: nhập số nguyên từ 1 đến 100.":"")
+    +(!bad&&!hasLimits?" Chưa đặt giới hạn.":"");
+  status.dataset.state=bad||result.overCount||result.totalOver||result.countOver||result.emptyCount?"over":hasLimits?"ready":"idle";
   let focusButton=null;
   const sorted=rows.map((row,i)=>({row,i})).sort((x,y)=>y.row.size-x.row.size||x.i-y.i);
   for(const {row,i} of sorted){
     const item=document.createElement("li"), box=document.createElement("div");
-    item.dataset.state=result.over[i]?"over":"ok";
+    item.dataset.state=result.over[i]?"over":row.size===0?"empty":per===null?"unchecked":"ok";
     const name=document.createElement("strong"), note=document.createElement("small");
     name.textContent=row.name;
-    note.textContent=format(BigInt(row.size))+(result.over[i]?" · vượt "+format(result.over[i]):"");
+    note.textContent=format(BigInt(row.size))+(result.over[i]?" · vượt "+format(result.over[i]):row.size===0?" · tệp rỗng":"");
     box.append(name,note);
-    const hint = !bad && !badCount ? result.replacement[i] : null;
+    const hint = !bad ? result.replacement[i] : null;
     if (hint) {
       const detail = document.createElement("small");
       detail.dataset.replacement = hint.reason || "possible";
