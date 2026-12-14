@@ -899,7 +899,9 @@ test("robots and sitemap describe only the Vietnamese site", () => {
     const html = readViFile(page);
     assert.ok(html.includes(`<link rel="canonical" href="https://vi.freetools.best/${page}">`));
     assert.match(html, /href="(?:\/|index\.html)"[^>]*>Trang chủ/);
-    assert.doesNotMatch(html, /analytics\.mjs|\bfetch\(/);
+    assert.match(html, /<script type="module" src="assets\/js\/analytics\.mjs"><\/script>/);
+    assert.match(html, /connect-src https:\/\/vi\.freetools\.best\/_vercel\/insights\/view;/);
+    assert.doesNotMatch(html, /\bfetch\(/);
   }
   assert.doesNotMatch(sitemap, /br\.freetools\.best/);
 });

@@ -51,3 +51,13 @@ test('both game pages allow path-only views but no gameplay or custom events',()
   assert.equal(sanitizeAnalyticsEvent({type:'event',url,payload:{name:'game_started',data:{score:15}}},context),null);
  }
 });
+
+test('each newly measured tool accepts path-only views and rejects all custom events', () => {
+ const paths = ['/kiem-tra-anh-the-200kb.html', '/doi-kich-thuoc-logo-128x128.html', '/kiem-tra-ten-tep-ho-so.html', '/kiem-tra-dung-luong-tep-dinh-kem.html', '/kiem-tra-jsonl.html', '/kiem-tra-kich-thuoc-anh.html', '/kiem-tra-dung-luong-jpg.html'];
+ for (const path of paths) {
+  const url=origin+path+'?filename=private.pdf&utm_source=private#value';
+  assert.deepEqual(sanitizeAnalyticsEvent({type:'pageview',url,secret:'private'},context),{type:'pageview',url:origin+path});
+  assert.equal(sanitizeAnalyticsEvent({type:'pageview',url},{...context,referrer:'https://example.org/private?value=secret'}),null);
+  assert.equal(sanitizeAnalyticsEvent({type:'event',url,payload:{name:'image_compress_started',data:{}}},context),null);
+ }
+});
