@@ -1,5 +1,6 @@
-import { readCompressionFragment } from "./jpg-range-core.mjs";
 import { STRICT_2_MB_BYTES } from "./decimal-limits.mjs";
+import { checkRange, parseRange, readCompressionFragment } from "./jpg-range-core.mjs";
+import { signatureMime } from "./image-size-core.mjs";
 import { createCompressionRun } from "./analytics-core.mjs";
 import { emitCompressorEvent } from "./analytics.mjs";
 import {
@@ -346,7 +347,7 @@ function handleSelectedFile(file) {
   setBusy(false);
 }
 
-function setOutput(result, targetBytes, mime, decoded) {
+function setOutput(result, targetBytes, mime, decoded, jpgSignature) {
   releaseObjectUrl("outputUrl");
   state.outputUrl = URL.createObjectURL(result.blob);
   setPreview(state.outputUrl, "Ảnh sau khi nén");
@@ -366,6 +367,22 @@ function setOutput(result, targetBytes, mime, decoded) {
   if (result.blob.size > state.file.size) notes.push("Tệp kết quả lớn hơn ảnh gốc. Hãy thử JPG/WebP hoặc giữ bản gốc nếu phù hợp.");
   if (mime === "image/jpeg" && result.blob !== state.file) notes.push("JPG dùng nền trắng ở vùng trong suốt.");
   notes.push("Bản gốc trên thiết bị không bị thay đổi.");
+  if (jpgRange) {
+    const { min, max } = parseRange(jpgRange.low, jpgRange.high);
+    const interval = `${min.toLocaleString("vi-VN")}–${max.toLocaleString("vi-VN")} byte`;
+    const outcome = jpgSignature ? checkRange(result.blob.size, jpgRange.low, jpgRange.high) : "not-jpg";
+    const messages = {
+      "not-jpg": "Kết quả không phải JPG. Chọn định dạng JPG rồi nén lại.",
+      below: `JPG nhỏ hơn dung lượng tối thiểu (${interval}). Hãy chọn ảnh gốc có chất lượng cao hơn thay vì nén tiếp.`,
+      above: `JPG vượt dung lượng tối đa (${interval}). Hãy đặt lại mục tiêu nén về mức tối đa của khoảng này hoặc thấp hơn.`,
+      "in-range": `JPG nằm trong khoảng dung lượng (${interval}). Chưa xác nhận các yêu cầu khác của hồ sơ.`,
+    };
+    notes.push(`Mục tiêu nén hiện tại: ${result.metTarget ? "đạt" : "chưa đạt"} mức tối đa ${exactBytes(targetBytes)}.`);
+    elements.resultDetails.textContent = notes.join(" ");
+    setStatus(messages[outcome], outcome === "in-range" ? "success" : "error");
+    if (outcome !== "in-range") elements.downloadButton.textContent = "Tải ảnh kết quả (chưa đạt kiểm tra JPG)";
+    return;
+  }
   elements.resultDetails.textContent = notes.join(" ");
 
   if (result.metTarget) {
@@ -421,8 +438,10 @@ async function runCompression() {
       result = await compressToTarget(decoded, targetBytes, mime);
     }
 
+    const jpgSignature = jpgRange && mime === "image/jpeg" &&
+      signatureMime(new Uint8Array(await result.blob.slice(0, 16).arrayBuffer())) === "image/jpeg";
     if (jobRevision !== state.revision) return;
-    setOutput(result, targetBytes, mime, decoded);
+    setOutput(result, targetBytes, mime, decoded, jpgSignature);
     analyticsRun.complete(result.metTarget);
   } catch (error) {
     if (jobRevision !== state.revision) return;
