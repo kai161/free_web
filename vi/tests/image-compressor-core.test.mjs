@@ -892,7 +892,11 @@ test("robots and sitemap describe only the Vietnamese site", () => {
     "kiem-tra-dung-luong-jpg.html",
   ];
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]),
-    pages.map((page) => `https://vi.freetools.best/${page}`));
+    [...pages, "saigonfabric-2027.html"].map((page) => `https://vi.freetools.best/${page}`));
+  const sourcingGuide = readViFile("saigonfabric-2027.html");
+  assert.ok(sourcingGuide.includes('<html lang="zh-CN">'));
+  assert.ok(sourcingGuide.includes('<link rel="canonical" href="https://vi.freetools.best/saigonfabric-2027.html">'));
+  assert.ok(sourcingGuide.includes("面料采购记录单"));
   const home = readViFile("index.html");
   for (const page of pages.slice(6)) {
     assert.ok(home.includes(`href="${page}"`));
