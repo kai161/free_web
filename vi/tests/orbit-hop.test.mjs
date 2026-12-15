@@ -119,3 +119,20 @@ test('stages unlock sequentially, replay never drops progress and unavailable st
   assert.equal(levelProgress(storage),2);
   assert.equal(saveLevelClear(undefined,2,2),3);
 });
+
+test('fifth stage uses spaced pairs and keeps the older four-stage save rollback compatible', () => {
+  assert.equal(LEVEL_COUNT,5);
+  const waves=makeLevel(4);
+  const gaps=waves.slice(1).map((wave,i)=>+(wave[0].t-waves[i][0].t).toFixed(2));
+  assert.deepEqual([...new Set(gaps)].sort(),[0.78,1.3]);
+  const data=new Map([['orbit-levels-v1','4']]);
+  const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+  assert.equal(levelProgress(storage),4);
+  assert.equal(saveLevelClear(storage,4,4),5);
+  assert.equal(data.get('orbit-levels-v1'),'4');
+  assert.equal(levelProgress(storage),5);
+  assert.equal(saveLevelClear(storage,1,5),5);
+  data.set('orbit-levels-v1','3');
+  assert.equal(levelProgress(storage),3);
+  assert.equal(saveLevelClear(storage,4,3),3);
+});

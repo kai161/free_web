@@ -35,7 +35,7 @@ let level=-1, clearedLevels=levelProgress(dayStorage);
 let rhythm=false,rhythmRun,countCursor=0,beatFlash=0,hitFlash=false,backing=[],backingCursor=0;
 const finite=()=>!!dayId||level>=0||rhythm;
 
-const stageCopy={name:"Ải",menu:"Chọn ải",next:"Ải tiếp ▶",back:"Quay lại",replay:"Chơi lại ↻",progress:n=>'Đã qua '+n+'/'+LEVEL_COUNT,locked:"Chưa mở",done:"✓",items:["Cất cánh","Tiếp sức hai quỹ đạo","Khiên vượt gai","Bứt tốc"]};
+const stageCopy={name:"Ải",menu:"Chọn ải",next:"Ải tiếp ▶",back:"Quay lại",replay:"Chơi lại ↻",progress:n=>'Đã qua '+n+'/'+LEVEL_COUNT,locked:"Chưa mở",done:"✓",items:["Cất cánh","Tiếp sức hai quỹ đạo","Khiên vượt gai","Bứt tốc","Hành lang xung nhịp"]};
 const rhythmCopy={title:"♪ Khúc nhạc quỹ đạo", lead:"Chuẩn bị · Nghe hai nhịp đếm", next:r=>r===132?"Nhịp tới: quỹ đạo trong":"Nhịp tới: quỹ đạo ngoài", finish:"Đã hết bản nhạc", pass:"Qua thử thách nhịp điệu", tryAgain:"Chơi lại ♫", detail:"Chạm đúng 12 nốt để qua; đủ 16 nốt để chơi trọn bài."};
 const clearCopy={near:r=>"Sao lam · "+(r===132?"quỹ đạo trong":"quỹ đạo ngoài"), active:(r,t)=>(r===132?"Quỹ đạo trong":"Quỹ đạo ngoài")+" đang dọn gai · "+t+" giây"};
 const replayCopy={same:"Chơi lại đường này",inner:"quỹ đạo trong",outer:"quỹ đạo ngoài",hit:(lane,leaving)=>leaving?'Vướng gai ở '+lane+' · thử đổi sớm hơn':'Vướng gai ở '+lane+' · thử đi quỹ đạo kia'};

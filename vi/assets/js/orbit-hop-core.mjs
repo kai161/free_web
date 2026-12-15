@@ -107,11 +107,16 @@ export function saveDailyRecord(storage, key, score, cleared) {
     return record;
 }
 
+const ORIGINAL_LEVEL_COUNT = 4;
+const FINALE_SAVE_KEY = 'orbit-finale-clear-v1';
+const LEVEL_GAPS = [.92,.86,.84,.78,.78];
+const LEVEL_START_SPEEDS = [.78,.95,1.13,1.40,1.52];
 const LEVELS = [
     ['O','O','I','I','O','O!','I','O','I!','I','O','O!'],
     ['O','I','O','I','O!','I!','O!','I!','O','I','O!','I!','O','I'],
     ['O','I','O!','!','I!','O!','I','!','O!','I!','O','!','I!','O!','I'],
     ['O','I!','O!','I!','O!','I!','!','O!','I!','O!','I!','O!','I!','!','I!','O!'],
+    ['O','O','I!','I','O!','I!','O!','O','I!','O!','I!','I','O!','I!','O!','O','I!','O!'],
 ];
 export const LEVEL_COUNT = LEVELS.length;
 
@@ -120,7 +125,8 @@ export function makeLevel(index) {
     if (!pattern) return [];
     let t = 0;
     return pattern.map((token,i) => {
-        t += i === 0 ? .78 : [.92,.86,.84,.78][index];
+        // A longer gap after each three-wave group breaks the fixed cadence in the finale.
+        t += i === 0 ? .78 : index === ORIGINAL_LEVEL_COUNT && i % 3 === 0 ? 1.30 : LEVEL_GAPS[index];
         const r = token[0] === 'I' ? INNER : OUTER;
         if (token === '!') return [{t,r,danger:true}];
         const wave = [{t,r,danger:false}];
@@ -130,13 +136,17 @@ export function makeLevel(index) {
 }
 
 export function levelSpeed(index, angle) {
-    return Math.min(2.1, [.78,.95,1.13,1.40][index] + .020*angle);
+    return Math.min(2.1, LEVEL_START_SPEEDS[index] + .020*angle);
 }
 
 export function levelProgress(storage) {
     try {
         const value = Number(storage.getItem('orbit-levels-v1'));
-        if (Number.isInteger(value) && value >= 0 && value <= LEVEL_COUNT) return value;
+        if (Number.isInteger(value) && value >= 0 && value <= ORIGINAL_LEVEL_COUNT) {
+            if (value !== ORIGINAL_LEVEL_COUNT) return value;
+            try { if (storage.getItem(FINALE_SAVE_KEY) === '1') return LEVEL_COUNT; } catch {}
+            return value;
+        }
     } catch {}
     return 0;
 }
@@ -144,7 +154,11 @@ export function levelProgress(storage) {
 export function saveLevelClear(storage, index, previous) {
     const current = Math.max(levelProgress(storage), previous);
     const next = index >= 0 && index < LEVEL_COUNT && index <= current ? Math.max(current,index+1) : current;
-    try { storage.setItem('orbit-levels-v1',String(next)); } catch {}
+    // Preserve a value old clients accept if this candidate is rolled back.
+    try { storage.setItem('orbit-levels-v1',String(Math.min(next,ORIGINAL_LEVEL_COUNT))); } catch {}
+    if (next === LEVEL_COUNT) {
+        try { storage.setItem(FINALE_SAVE_KEY,'1'); } catch {}
+    }
     return next;
 }
 

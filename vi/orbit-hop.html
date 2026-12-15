@@ -34,7 +34,7 @@ let level=-1, clearedLevels=levelProgress(dayStorage);
 let rhythm=false,rhythmRun,countCursor=0,beatFlash=0,hitFlash=false,backing=[],backingCursor=0;
 const finite=()=>!!dayId||level>=0||rhythm;
 
-const stageCopy={name:"关卡",menu:"选择关卡",next:"下一关 ▶",back:"返回",replay:"重玩 ↻",progress:n=>'已通关 '+n+'/'+LEVEL_COUNT,locked:"未解锁",done:"✓",items:["起飞练习","双轨接力","险路护盾","高速突围"]};
+const stageCopy={name:"关卡",menu:"选择关卡",next:"下一关 ▶",back:"返回",replay:"重玩 ↻",progress:n=>'已通关 '+n+'/'+LEVEL_COUNT,locked:"未解锁",done:"✓",items:["起飞练习","双轨接力","险路护盾","高速突围","脉冲回廊"]};
 const rhythmCopy={title:"♪ 星轨小夜曲", lead:"准备 · 跟着两拍起步", next:r=>r===132?"下一拍：内轨":"下一拍：外轨", finish:"曲子弹完了", pass:"节奏挑战通过", tryAgain:"重弹 ↻", detail:"踩中 12 个音符过关，16 个奏完整首。"};
 const clearCopy={near:r=>"蓝色清轨星 · "+(r===132?"内轨":"外轨"),active:(r,t)=>(r===132?"内轨":"外轨")+"清障中 · "+t+" 秒"};
 const replayCopy={same:"重跑这条路线",inner:"内轨",outer:"外轨",hit:(lane,leaving)=>leaving?"撞到"+lane+"尖刺 · 试试早点换轨":"撞到"+lane+"尖刺 · 试试走另一轨"};
