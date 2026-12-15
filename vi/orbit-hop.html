@@ -7,10 +7,11 @@
 .game-modes{display:flex;justify-content:center;align-items:center;gap:.45rem}.game-modes button{flex-shrink:0}#go.with-daily{width:min(45%,165px);font-size:clamp(13px,4vw,17px);letter-spacing:0}#dailyMode{font-weight:750;padding:0 .65rem;max-width:49%;border-color:#d0b1fa;background:#302452;line-height:1.2}#dailyMode:focus-visible{outline:2px solid #89ffe5;outline-offset:2px}#dailyMode[hidden]{display:none}#tag.daily-tag{letter-spacing:.7px}#sub{padding:0 .35rem}
 #levelMode{font-weight:780;padding:0 .65rem;background:#4b3179;border-color:#ddbcff;line-height:1.12}#levelList{display:grid;width:min(92%,320px);gap:.33rem;margin:.45rem 0}#levelList[hidden],#levelMode[hidden]{display:none}#levelList button{min-height:37px;height:auto;padding:.3rem .5rem;border-radius:12px;text-align:left;background:#211a42;line-height:1.18}#levelList button:disabled{opacity:.6;cursor:default}#levelList button:focus-visible,#levelMode:focus-visible{outline:2px solid #89ffe5;outline-offset:2px}.game-modes.three #go,.game-modes.three #dailyMode,.game-modes.three #levelMode{flex:1 1 0;min-width:0;width:0;max-width:154px;font-size:clamp(11px,3.45vw,15px);padding:0 .25rem;height:44px}@media(max-height:420px){#levelList{grid-template-columns:repeat(2,minmax(0,1fr))}#levelList button{font-size:12px}}
 #rhythmMode{border-color:#d4a7fa;color:#fff0ff}#levelList{gap:.25rem}
+#newRoute{margin-top:.55rem;padding:0 .65rem;font-size:.8rem;border-color:#afa0ed;color:#eeeaff}#newRoute[hidden]{display:none}#newRoute:focus-visible{outline:2px solid #89ffe5;outline-offset:2px}
 #beatMeter{width:min(56vw,170px);height:5px;background:#c9ade63d;border-radius:10px;overflow:hidden;margin:.25rem 0 0}#beatMeter[hidden]{display:none}#beatMeter span{display:block;width:100%;height:100%;background:#f7bdff;transform:scaleX(0);transform-origin:left}
 </style>
 <canvas></canvas><main><header><b>★</b> 最高分 <span id=best>0</span><button id=pause aria-label="暂停" hidden>Ⅱ</button><button id=sound aria-label="音效"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id=waves d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/></svg></button></header>
-<div id=mid><small id=tag>ORBIT HOP</small><h1 id=title>星轨跳跃</h1><div id=score hidden></div><span id=sub></span><div id=beatMeter aria-hidden="true" hidden><span></span></div><div id=levelList hidden></div><div class="result-actions"><button id=poster type=button hidden>生成战绩图</button><button id=share type=button hidden>分享挑战</button></div><p id=shareStatus role=status aria-live=polite></p><input id=shareLink type=text aria-label="游戏分享链接" readonly hidden></div>
+<div id=mid><small id=tag>ORBIT HOP</small><h1 id=title>星轨跳跃</h1><div id=score hidden></div><span id=sub></span><div id=beatMeter aria-hidden="true" hidden><span></span></div><div id=levelList hidden></div><div class="result-actions"><button id=newRoute type=button hidden>换条路线</button><button id=poster type=button hidden>生成战绩图</button><button id=share type=button hidden>分享挑战</button></div><p id=shareStatus role=status aria-live=polite></p><input id=shareLink type=text aria-label="游戏分享链接" readonly hidden></div>
 <footer><div class="game-modes"><button id=go>开始游戏　▶</button><button type=button id=levelMode hidden></button><button type=button id=dailyMode hidden></button></div><p id=tip>点击换轨　·　吃金星　·　躲尖刺</p></footer></main>
 <dialog id=posterDialog aria-labelledby=posterTitle>
 <h2 id=posterTitle>朋友圈战绩图</h2>
@@ -21,11 +22,12 @@
 </dialog>
 <script type="module" src="assets/js/analytics.mjs"></script>
 <script type="module">
-import {SHIELD_STREAK,speedAt,makeCourse,nextWave,collectStar,missStar,hitSpike,DAILY_WAVES,dailyKey,makeDailyCourse,dailyProgress,readDailyRecord,saveDailyRecord,LEVEL_COUNT,makeLevel,levelSpeed,levelProgress,saveLevelClear} from "./assets/js/orbit-hop-core.mjs";
+import {SHIELD_STREAK,speedAt,makeReplayCourse,spikeReplayFeedback,nextWave,collectStar,missStar,hitSpike,DAILY_WAVES,dailyKey,makeDailyCourse,dailyProgress,readDailyRecord,saveDailyRecord,LEVEL_COUNT,makeLevel,levelSpeed,levelProgress,saveLevelClear} from "./assets/js/orbit-hop-core.mjs";
 import {RHYTHM_SPEED,RHYTHM_PASS,COUNT_IN,makeRhythmCourse,playRhythmBeat,makeRhythmBacking,rhythmBeatPhase} from "./assets/js/orbit-hop-rhythm.mjs";
 const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2,rand=Math.random;
 let W,H,Y,S,mode='ready',a=0,r=190,lane=190,pts=0,high=0,items=[],dust=[],last=0,time=0,muted=false,ac,course,run,notice="",noticeUntil=0;
 try{high=+localStorage.orbithigh||0}catch{} $('best').textContent=high;
+let endlessSeed=null, collision=null;
 let dayId="",dayWaves=[],dayCursor=0,dayRecord={best:0,cleared:false},dayCleared=false;
 let dayStorage;try{dayStorage=window.localStorage}catch{}
 let level=-1, clearedLevels=levelProgress(dayStorage);
@@ -34,6 +36,7 @@ const finite=()=>!!dayId||level>=0||rhythm;
 
 const stageCopy={name:"关卡",menu:"选择关卡",next:"下一关 ▶",back:"返回",replay:"重玩 ↻",progress:n=>'已通关 '+n+'/'+LEVEL_COUNT,locked:"未解锁",done:"✓",items:["起飞练习","双轨接力","险路护盾","高速突围"]};
 const rhythmCopy={title:"♪ 星轨小夜曲", lead:"准备 · 跟着两拍起步", next:r=>r===132?"下一拍：内轨":"下一拍：外轨", finish:"曲子弹完了", pass:"节奏挑战通过", tryAgain:"重弹 ↻", detail:"踩中 12 个音符过关，16 个奏完整首。"};
+const replayCopy={same:"重跑这条路线",inner:"内轨",outer:"外轨",hit:(lane,leaving)=>leaving?"撞到"+lane+"尖刺 · 试试早点换轨":"撞到"+lane+"尖刺 · 试试走另一轨"};
 const copy={
  ready:"星轨跳跃", play:"开始无尽 ▶", daily:"每日挑战 ◇", retry:"再挑战 ↻", classic:"返回无尽",
  dailyName:"每日挑战", clear:"挑战完成", failed:"挑战结束", dailyBest:"当日最佳 ", passed:" · 已通关",
@@ -89,6 +92,7 @@ function show(m){
   mode=m;
   const play=m==='run', over=m==='over', ready=m==='ready', menu=m==='levels';
   $('share').hidden=$('poster').hidden=!over||finite();
+  $('newRoute').hidden=!over||finite();
   $('shareStatus').textContent='';$('shareLink').hidden=true;
   $('beatMeter').hidden=!play||!rhythm;
   $('pause').hidden=!play;$('go').hidden=play;$('title').hidden=play;$('score').hidden=!play;
@@ -104,7 +108,7 @@ function show(m){
   $('tag').classList.toggle('daily-tag',finite());
   $('tag').textContent=ready||menu?'ORBIT HOP':play?labels.score:over?(finite()?(dayCleared?copy.clear:copy.failed):labels.end):labels.pause;
   $('title').textContent=menu?stageCopy.menu:ready?copy.ready:over?pts+labels.unit:labels.pause;
-  $('go').textContent=menu?stageCopy.back:ready?copy.play:over?(finite()?stageCopy.replay:labels.again):labels.resume;
+  $('go').textContent=menu?stageCopy.back:ready?copy.play:over?(finite()?stageCopy.replay:replayCopy.same):labels.resume;
   $('sub').textContent=menu?stageCopy.progress(clearedLevels):over?(dayId?copy.dailyBest+dayRecord.best+(dayRecord.cleared?copy.passed:''):level>=0?stageCopy.progress(clearedLevels):labels.best+high):'';
   if(play)hud();else $('sub').classList.remove('shield-ready');
   if(rhythm&&over){
@@ -112,17 +116,19 @@ function show(m){
     $('title').textContent=pts+'/'+dayWaves.length;
     $('go').textContent=rhythmCopy.tryAgain;$('sub').textContent=rhythmCopy.detail;
   }
-  $('tip').textContent=rhythm&&play?rhythmCopy.detail:play?labels.how:dayId||ready?copy.dailyTip:copy.classicTip;
+  $('tip').textContent=over&&collision?replayCopy.hit(replayCopy[collision.track],collision.wasLeaving):rhythm&&play?rhythmCopy.detail:play?labels.how:dayId||ready?copy.dailyTip:copy.classicTip;
   size();
 }
-function start(daily=!!dayId, stage=level, music=rhythm){
+function start(daily=!!dayId, stage=level, music=rhythm, reuse=false){
   if(mode!=='paused'){
     rhythm=music;rhythmRun={played:0,hits:0};countCursor=0;beatFlash=0;hitFlash=false;backing=music?makeRhythmBacking():[];backingCursor=0;
     level=daily||music?-1:stage;
     dayId=daily?dailyKey():'';
     dayWaves=music?makeRhythmCourse():daily?makeDailyCourse(dayId):level>=0?makeLevel(level):[];dayCursor=0;dayCleared=false;
     pts=a=0;r=lane=190;items=[];dust=[];notice="";noticeUntil=0;
-    run={pts:0,combo:0,shield:false};course=makeCourse(rand);
+    run={pts:0,combo:0,shield:false};collision=null;
+    if(!finite()&&(!reuse||endlessSeed===null))endlessSeed=Math.floor(rand()*0x100000000);
+    if(!finite())course=makeReplayCourse(endlessSeed);
     fillCourse();$('score').textContent=0;
   }
   show('run');if(!rhythm)tone(540);
@@ -144,7 +150,7 @@ function resetMenu(mode){
 function action(){
   if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume();
   if(mode==='levels')return resetMenu('ready');
-  if(mode!=='run')return start();
+  if(mode!=='run')return start(!!dayId,level,rhythm,mode==='over'&&!finite());
   lane=322-lane;if(!rhythm)tone(lane*2,.07);
 }
 $('dailyMode').onclick=()=>{
@@ -249,6 +255,7 @@ $('poster').onclick=async()=>{
  }
 };
 $('share').onclick=shareChallenge;
+$('newRoute').onclick=()=>{if(mode==='over'&&!finite())start(false,-1,false);};
 $('go').onclick=action;$('pause').onclick=()=>show('paused');$('sound').onclick=()=>{muted=!muted;$('waves').setAttribute('d',muted?'M16 9L22 15M22 9L16 15':'M15 8Q19 12 15 16 M18 5Q25 12 18 19')};
 c.onpointerdown=e=>{if(mode==='run'&&e.isPrimary)action()};window.onkeydown=e=>{if(e.repeat||$('posterDialog').open||e.target?.closest?.('button,a,input'))return;if(e.code==='Space'){e.preventDefault();action()}if(e.code==='Escape'){if(mode==='run')show('paused');else if(mode==='paused')start()}};document.onvisibilitychange=()=>{if(document.hidden&&mode==='run')show('paused')};
 function burst(color){for(let i=0;i<20;i++)dust.push({x:r*Math.cos(a),y:r*Math.sin(a),vx:rand()*240-120,vy:rand()*240-120,life:.5,color})}
@@ -289,7 +296,7 @@ function step(dt){
         if(hitSpike(run)==='blocked'){
           o.gone=true;notice=SHIELD_USED;noticeUntil=time+1.1;burst('#65eaff');tone(260,.22);continue;
         }
-        burst('#ff527c');tone(100,.45);finish(false);return;
+        collision=spikeReplayFeedback(o,lane);burst('#ff527c');tone(100,.45);finish(false);return;
       }
       o.gone=true;
       const {mult,charged}=collectStar(run);
@@ -325,6 +332,12 @@ if(rhythm&&mode==='run'){
 let idle=mode==='ready'||mode==='levels',angle=idle?time*.15-1.95:a;
 let list=idle?[.72,1.52,2.35,3.27,4.12,4.92,5.68].map((v,i)=>({t:v+angle,r:[190,132,190,132,190,132,132][i],danger:i===1||i===4})):items;
 for(let o of list){g.save();g.translate(Math.cos(o.t)*o.r,Math.sin(o.t)*o.r);if(o.frequency){glow('#f2a9ff',16);circle(0,0,15,'#783bad');g.fillStyle='#fff2ff';g.font='bold 24px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('♪',0,1)}else if(o.danger){g.rotate(time*.7);glow('#ff245b',13);poly(8,18,10,'#ff496f');circle(0,0,8,'#8c164b');circle(0,0,4,'#ff9d9d')}else{g.rotate(.2*Math.sin(time*3+o.t));glow('#ffa639',15);poly(5,15,8,'#ffc542');poly(5,10,5,'#fff4aa')}g.restore()}
+if(mode==='over'&&collision){
+ const {r:hitR,t:hitT}=collision;
+ g.save();g.translate(Math.cos(hitT)*hitR,Math.sin(hitT)*hitR);
+ g.lineWidth=3;g.strokeStyle='#fff';g.beginPath();g.arc(0,0,25,0,tau);g.stroke();
+ g.strokeStyle='#ff8cb1';g.lineWidth=2;g.beginPath();g.arc(0,0,30,0,tau);g.stroke();g.restore();
+}
 if(mode!=='over'){for(let j=24;j>0;j--){g.globalAlpha=1-j/25;circle(r*Math.cos(angle-j*.012),r*Math.sin(angle-j*.012),6-j*.22,'#50ffe4')}g.globalAlpha=1;g.save();g.rotate(angle);g.translate(r,0);if(!idle&&run?.shield){g.beginPath();g.arc(0,0,26,0,tau);g.lineWidth=2.5;g.strokeStyle='#65eaff';glow('#65eaff',13);g.stroke()}glow('#63ffef',15);g.fillStyle='#72ffe2';g.beginPath();g.moveTo(0,21);g.lineTo(-14,-12);g.lineTo(0,-7);g.lineTo(14,-12);g.fill();circle(0,1,6,'#152445');circle(0,1,3,'white');g.restore()}
 for(let p of dust){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;circle(p.x,p.y,Math.max(0,p.life*6),p.color)}dust=dust.filter(p=>p.life>0);g.restore();requestAnimationFrame(frame)}
 requestAnimationFrame(frame)

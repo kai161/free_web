@@ -147,3 +147,17 @@ export function saveLevelClear(storage, index, previous) {
     try { storage.setItem('orbit-levels-v1',String(next)); } catch {}
     return next;
 }
+
+// Each endless attempt can recreate its obstacle stream without replaying inputs or particles.
+export function makeReplayCourse(seed) {
+    let state = seed >>> 0;
+    return makeCourse(() => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 0x100000000;
+    });
+}
+
+export function spikeReplayFeedback(spike, targetLane) {
+    return { t:spike.t, r:spike.r, track:spike.r === INNER ? 'inner' : 'outer',
+        wasLeaving:targetLane !== spike.r };
+}
