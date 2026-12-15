@@ -23,7 +23,7 @@
 </dialog>
 <script type="module" src="assets/js/analytics.mjs"></script>
 <script type="module">
-import {SHIELD_STREAK,speedAt,makeReplayCourse,spikeReplayFeedback,nextClearTrackWave,CLEAR_TRACK_SECONDS,clearTrackSpikes,collectStar,missStar,hitSpike,DAILY_WAVES,dailyKey,makeDailyCourse,dailyProgress,readDailyRecord,saveDailyRecord,LEVEL_COUNT,makeLevel,levelSpeed,levelProgress,saveLevelClear} from "./assets/js/orbit-hop-core.mjs";
+import {SHIELD_STREAK,speedAt,makeReplayCourse,spikeReplayFeedback,nextForkWave,CLEAR_TRACK_SECONDS,clearTrackSpikes,settleFork,collectStar,missStar,hitSpike,DAILY_WAVES,dailyKey,makeDailyCourse,dailyProgress,readDailyRecord,saveDailyRecord,LEVEL_COUNT,makeLevel,levelSpeed,levelProgress,saveLevelClear} from "./assets/js/orbit-hop-core.mjs";
 import {RHYTHM_SPEED,RHYTHM_PASS,COUNT_IN,makeRhythmCourse,playRhythmBeat,makeRhythmBacking,rhythmBeatPhase} from "./assets/js/orbit-hop-rhythm.mjs";
 const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2,rand=Math.random;
 let W,H,Y,S,mode='ready',a=0,r=190,lane=190,pts=0,high=0,items=[],dust=[],last=0,time=0,muted=false,ac,course,run,notice="",noticeUntil=0;
@@ -38,6 +38,7 @@ const finite=()=>!!dayId||level>=0||rhythm;
 const stageCopy={name:"Ải",menu:"Chọn ải",next:"Ải tiếp ▶",back:"Quay lại",replay:"Chơi lại ↻",progress:n=>'Đã qua '+n+'/'+LEVEL_COUNT,locked:"Chưa mở",done:"✓",items:["Cất cánh","Tiếp sức hai quỹ đạo","Khiên vượt gai","Bứt tốc","Hành lang xung nhịp"]};
 const rhythmCopy={title:"♪ Khúc nhạc quỹ đạo", lead:"Chuẩn bị · Nghe hai nhịp đếm", next:r=>r===132?"Nhịp tới: quỹ đạo trong":"Nhịp tới: quỹ đạo ngoài", finish:"Đã hết bản nhạc", pass:"Qua thử thách nhịp điệu", tryAgain:"Chơi lại ♫", detail:"Chạm đúng 12 nốt để qua; đủ 16 nốt để chơi trọn bài."};
 const clearCopy={near:r=>"Sao lam · "+(r===132?"quỹ đạo trong":"quỹ đạo ngoài"), active:(r,t)=>(r===132?"Quỹ đạo trong":"Quỹ đạo ngoài")+" đang dọn gai · "+t+" giây"};
+const forkCopy={near:r=>"Sao tím +3 · "+(r===132?"quỹ đạo trong":"quỹ đạo ngoài")+" có gai phía sau",after:r=>"+3 · Chuyển sang quỹ đạo "+(r===132?"ngoài":"trong")};
 const replayCopy={same:"Chơi lại đường này",inner:"quỹ đạo trong",outer:"quỹ đạo ngoài",hit:(lane,leaving)=>leaving?'Vướng gai ở '+lane+' · thử đổi sớm hơn':'Vướng gai ở '+lane+' · thử đi quỹ đạo kia'};
 const copy={
  ready:"Đổi quỹ đạo", play:"Chơi vô tận ▶", daily:"Thử thách ngày ◇", retry:"Thử lại ↻", classic:"Về vô tận",
@@ -53,7 +54,7 @@ function tone(f,d=.12,volume=.14,type='triangle'){if(muted||!ac)return;let o=ac.
 function fillCourse(){
   if(finite()){
     while(dayCursor<dayWaves.length&&dayWaves[dayCursor][0].t-a<5.05)items.push(...dayWaves[dayCursor++]);
-  }else while(course.t-a<5.05)items.push(...nextClearTrackWave(course));
+  }else while(course.t-a<5.05)items.push(...nextForkWave(course));
 }
 function hud(){
   if(rhythm){
@@ -67,8 +68,9 @@ function hud(){
     return;
   }
   const pickupAhead=items.find(o=>o.clearTrack&&!o.gone&&o.t>=a&&o.t-a<1.9);
+  const forkAhead=items.find(o=>o.bonus&&!o.fork.settled&&o.t>=a&&o.t-a<speedAt(a));
   const text=clearing?clearCopy.active(clearing.lane,clearing.left.toFixed(1)):
-    noticeUntil>time?notice:pickupAhead?clearCopy.near(pickupAhead.r):run.shield?SHIELD:STREAK(run.combo);
+    noticeUntil>time?notice:pickupAhead?clearCopy.near(pickupAhead.r):forkAhead?forkCopy.near(forkAhead.r):run.shield?SHIELD:STREAK(run.combo);
   $('sub').classList.toggle('track-clear',!!clearing);
   if($('sub').textContent!==text)$('sub').textContent=text;
   $('sub').classList.toggle('shield-ready',run.shield);
@@ -284,7 +286,7 @@ function stepRhythm(){
     if(hitFlash){tone(frequency,note.length,.24);burst('#eee198')}
     pts=rhythmRun.hits;$('score').textContent=pts;
   }
-  items=items.filter(o=>!o.gone);
+  items=items.filter(o=>!o.gone&&!o.fork?.settled);
   if(rhythmRun.played===dayWaves.length&&a>=dayWaves.at(-1)[0].t+.61){
     finish(pts>=RHYTHM_PASS);return;
   }
@@ -301,7 +303,7 @@ function step(dt){
   }
 
   for(const o of items){
-    if(o.gone)continue;
+    if(o.gone||o.fork?.settled)continue;
     const diff=o.t-a;
     if(Math.abs(diff)<.25&&Math.hypot(r-o.r*Math.cos(diff),o.r*Math.sin(diff))<22){
       if(o.danger){
@@ -316,14 +318,15 @@ function step(dt){
         tone(790,.17,.16,'sine');burst('#8cf5ff');
         for(const spike of clearTrackSpikes(clearing,items,a))spike.gone=true;
       }
-      const {mult,charged}=collectStar(run);
+      const {mult,charged}=o.fork?settleFork(run,o,true):collectStar(run);
       if(charged)noticeUntil=0;
+      if(o.bonus){notice=forkCopy.after(o.r);noticeUntil=time+.9;}
       pts=run.pts;$('score').textContent=pts;
       burst(charged?'#65eaff':'#ffdd77');tone(charged?1050:540+mult*90);
     }
-    if(diff<-.18&&!o.gone){o.gone=true;if(!o.danger)missStar(run)}
+    if(diff<-.18&&!o.gone){o.gone=true;if(o.fork)settleFork(run,o,false);else if(!o.danger)missStar(run)}
   }
-  items=items.filter(o=>!o.gone);
+  items=items.filter(o=>!o.gone&&!o.fork?.settled);
   if(finite()&&dailyProgress(dayWaves,a)===dayWaves.length){burst('#65eaff');tone(900,.28);finish(true);return}
   fillCourse();hud();
 }
@@ -355,7 +358,7 @@ let idle=mode==='ready'||mode==='levels',angle=idle?time*.15-1.95:a;
 let list=idle?[.72,1.52,2.35,3.27,4.12,4.92,5.68].map((v,i)=>({t:v+angle,r:[190,132,190,132,190,132,132][i],danger:i===1||i===4})):items;
 for(let o of list){g.save();g.translate(Math.cos(o.t)*o.r,Math.sin(o.t)*o.r);if(o.frequency){glow('#f2a9ff',16);circle(0,0,15,'#783bad');g.fillStyle='#fff2ff';g.font='bold 24px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('♪',0,1)}else if(o.clearTrack){glow('#78eaff',20);poly(6,17,14,'#72ecff');poly(6,11,9,'#215878');
  g.strokeStyle='#f4feff';g.lineWidth=2.6;g.beginPath();g.moveTo(-5,2);g.lineTo(5,-2);g.moveTo(-4,-3);g.lineTo(3,-6);g.moveTo(-3,6);g.lineTo(4,3);g.stroke();
- }else if(o.danger){g.rotate(time*.7);glow('#ff245b',13);poly(8,18,10,'#ff496f');circle(0,0,8,'#8c164b');circle(0,0,4,'#ff9d9d')}else{g.rotate(.2*Math.sin(time*3+o.t));glow('#ffa639',15);poly(5,15,8,'#ffc542');poly(5,10,5,'#fff4aa')}g.restore()}
+ }else if(o.bonus){glow('#d895ff',18);poly(4,18,11,'#d98cff');poly(4,9,5,'#fff0ff')}else if(o.danger){g.rotate(time*.7);glow('#ff245b',13);poly(8,18,10,'#ff496f');circle(0,0,8,'#8c164b');circle(0,0,4,'#ff9d9d')}else{g.rotate(.2*Math.sin(time*3+o.t));glow('#ffa639',15);poly(5,15,8,'#ffc542');poly(5,10,5,'#fff4aa')}g.restore()}
 if(mode==='over'&&collision){
  const {r:hitR,t:hitT}=collision;
  g.save();g.translate(Math.cos(hitT)*hitR,Math.sin(hitT)*hitR);

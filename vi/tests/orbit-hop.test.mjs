@@ -136,3 +136,39 @@ test('fifth stage uses spaced pairs and keeps the older four-stage save rollback
   assert.equal(levelProgress(storage),3);
   assert.equal(saveLevelClear(storage,4,3),3);
 });
+
+test('fork schedule separates the blue star, pairs alternate stars and keeps one neutral wave', async () => {
+  const {makeReplayCourse,nextForkWave}=await import('../assets/js/orbit-hop-core.mjs');
+  for(let seed=0;seed<32;seed++){
+    const course=makeReplayCourse(seed), waves=Array.from({length:62},()=>nextForkWave(course));
+    for(const start of [6,24,42]){
+      const [gold,purple]=waves[start+12];
+      assert.equal(waves[start][0].clearTrack,true);
+      assert.equal(gold.fork,purple.fork);
+      assert.equal(gold.r+purple.r,322);
+      assert.equal(purple.bonus,3);
+      assert.ok((purple.t-waves[start][0].t)/2.1>4.05);
+      assert.deepEqual(waves[start+13],[]);
+      assert.ok(waves[start+14].some(item=>item.danger&&item.r===purple.r));
+    }
+  }
+});
+
+test('either fork choice counts once; neither resets once; a shield only saves a late retreat once', async () => {
+  const {makeReplayCourse,nextForkWave,settleFork}=await import('../assets/js/orbit-hop-core.mjs');
+  for(const choice of [-1,0,1]){
+    const course=makeReplayCourse(10), [gold,purple]=Array.from({length:19},()=>nextForkWave(course)).at(-1);
+    const run={pts:0,combo:3,shield:false};
+    const result=settleFork(run,choice===1?purple:gold,choice>=0);
+    assert.equal(run.pts,choice<0?0:choice===1?7:4);
+    assert.equal(run.combo,choice<0?0:4);
+    assert.equal(run.shield,choice>=0);
+    assert.equal(settleFork(run,choice===1?gold:purple,false),null);
+    assert.equal(run.combo,choice<0?0:4);
+    if(result.charged){
+      assert.equal(hitSpike(run),'blocked');
+      assert.equal(run.combo,0);
+      assert.equal(hitSpike(run),'over');
+    }
+  }
+});

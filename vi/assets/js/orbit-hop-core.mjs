@@ -206,3 +206,33 @@ export function clearTrackSpikes(effect, items, angle) {
     return items.filter(o => o.danger && !o.gone && o.r === effect.lane
         && Math.abs(o.t-angle) <= CLEAR_WINDOW);
 }
+
+// Endless only: offer a safe gold or +3 purple after the blue star has expired.
+export function nextForkWave(course) {
+    const normal = nextClearTrackWave(course);
+    const index = course.index - 1;
+    if (index < FIRST_CLEAR_WAVE) return normal;
+    const phase = (index - FIRST_CLEAR_WAVE) % CLEAR_WAVE_INTERVAL;
+    const t = normal[0].t;
+    if (phase === 12) {
+        const r = normal.find(item => !item.danger)?.r ?? normal[0].r;
+        const fork = { settled:false };
+        course.forkRisk = INNER + OUTER - r;
+        return [{t,r,danger:false,fork},{t,r:course.forkRisk,danger:false,fork,bonus:3}];
+    }
+    if (phase === 13) return [];
+    if (phase === 14) {
+        const r = course.forkRisk;
+        return [{t,r:INNER+OUTER-r,danger:false},{t,r,danger:true}];
+    }
+    return normal;
+}
+
+export function settleFork(run, item, picked) {
+    if (item.fork.settled) return null;
+    item.fork.settled = true;
+    if (!picked) return { lost:missStar(run) };
+    const result = collectStar(run);
+    run.pts += item.bonus ?? 0;
+    return result;
+}
