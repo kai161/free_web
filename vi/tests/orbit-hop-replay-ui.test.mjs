@@ -41,3 +41,28 @@ for(const file of ['orbit-hop.html','orbit-hop-vi.html']){
    assert.equal(pg.element('newRoute').hidden,true);assert.equal(pg.eval('collision'),null);
  });
 }
+
+for(const file of ['orbit-hop.html','orbit-hop-vi.html']){
+ test(file+': clear star locks the pickup lane, preserves the shield and clears only during active play',()=>{
+  const pg=runPage(file);
+  pg.eval('start();items=[{t:0,r:190,clearTrack:true,danger:false}];step(0);');
+  assert.equal(pg.eval('clearing.left'),3);
+  assert.match(pg.element('sub').textContent,/外轨|Quỹ đạo ngoài/);
+  pg.eval('run.shield=true;r=lane=132;const outer={t:a,r:190,danger:true};items=[outer];step(0);');
+  assert(pg.eval('outer.gone'));assert(pg.eval('run.shield'));
+  pg.eval('const inner={t:a,r:132,danger:true};items=[inner];step(0);');
+  assert(!pg.eval('run.shield'));assert(pg.eval('inner.gone'));
+  pg.eval('show("paused");start();');
+  assert.equal(pg.eval('clearing.left'),3);
+  pg.eval('clearing.left=.015;const after={t:a,r:132,danger:true};items=[after];step(.02);');
+  assert.equal(pg.eval('clearing'),null);assert.equal(pg.eval('mode'),'over');
+  pg.eval('action()');assert.equal(pg.eval('clearing'),null);
+ });
+ test(file+': daily and stages have no clear stars',()=>{
+  const pg=runPage(file);
+  pg.eval('start(true);a=5;fillCourse();');
+  assert(!pg.eval('items.some(o=>o.clearTrack)'));
+  pg.eval('start(false,0);a=5;fillCourse();');
+  assert(!pg.eval('items.some(o=>o.clearTrack)'));
+ });
+}

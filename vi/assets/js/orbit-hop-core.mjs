@@ -161,3 +161,34 @@ export function spikeReplayFeedback(spike, targetLane) {
     return { t:spike.t, r:spike.r, track:spike.r === INNER ? 'inner' : 'outer',
         wasLeaving:targetLane !== spike.r };
 }
+
+export const CLEAR_TRACK_SECONDS = 3;
+const CLEAR_WINDOW = .18;
+const FIRST_CLEAR_WAVE = 6;
+const CLEAR_WAVE_INTERVAL = 18;
+
+export function nextClearTrackWave(course) {
+    const normal = nextWave(course);
+    const relative = course.index - 1 - FIRST_CLEAR_WAVE;
+    if (relative < 0) return normal;
+    const phase = relative % CLEAR_WAVE_INTERVAL;
+    const t = normal[0].t;
+    if (phase === 0) {
+        const lane = normal.find(item => !item.danger)?.r ?? normal[0].r;
+        course.clearPickupLane = lane;
+        return [{t,r:lane,danger:false,clearTrack:true}];
+    }
+    if (phase <= 2) {
+        const r = course.clearPickupLane;
+        return [{t,r:INNER+OUTER-r,danger:false},{t,r,danger:true}];
+    }
+    return normal;
+}
+
+// Remove hazards only as they pass the ship's angle, so future spikes don't
+// vanish beyond the duration. The protected lane never follows the player.
+export function clearTrackSpikes(effect, items, angle) {
+    if (!effect || effect.left <= 0) return [];
+    return items.filter(o => o.danger && !o.gone && o.r === effect.lane
+        && Math.abs(o.t-angle) <= CLEAR_WINDOW);
+}
