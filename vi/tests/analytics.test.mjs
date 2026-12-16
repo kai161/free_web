@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { sanitizeAnalyticsEvent, compressorEvent, createCompressionRun } from '../assets/js/analytics-core.mjs';
 const origin='https://vi.freetools.best';
 const context={origin,referrer:'',eventsEnabled:true};
@@ -60,4 +61,23 @@ test('each newly measured tool accepts path-only views and rejects all custom ev
   assert.equal(sanitizeAnalyticsEvent({type:'pageview',url},{...context,referrer:'https://example.org/private?value=secret'}),null);
   assert.equal(sanitizeAnalyticsEvent({type:'event',url,payload:{name:'image_compress_started',data:{}}},context),null);
  }
+});
+
+test('SaigonFabric guide admits only clean pageviews with safe referrers', () => {
+ const path = '/saigonfabric-2027.html', url = origin + path;
+ for (const referrer of ['', 'https://google.com/', 'https://cn.sggp.org.vn/']) {
+  assert.deepEqual(sanitizeAnalyticsEvent({type:'pageview',url:url+'?note=private#contact',note:'private'}, {...context,referrer}), {type:'pageview',url});
+ }
+ for (const referrer of ['https://cn.sggp.org.vn/article', 'https://cn.sggp.org.vn/?q=private']) {
+  assert.equal(sanitizeAnalyticsEvent({type:'pageview',url}, {...context,referrer}), null);
+ }
+ assert.equal(sanitizeAnalyticsEvent({type:'event',url,payload:{name:'image_compress_started',data:{}}},context),null);
+ assert.equal(sanitizeAnalyticsEvent({type:'pageview',url:url+'/preview'},context),null);
+});
+
+test('guide sets no-referrer before loading analytics to protect request headers', () => {
+ const html = readFileSync(new URL('../saigonfabric-2027.html', import.meta.url), 'utf8');
+ const policy = html.indexOf('<meta name="referrer" content="no-referrer">');
+ const loader = html.indexOf('src="assets/js/analytics.mjs"');
+ assert.ok(policy >= 0 && loader > policy);
 });
