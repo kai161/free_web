@@ -37,6 +37,9 @@ const downloadResultButton = document.getElementById("downloadResultButton");
 const clearResultButton = document.getElementById("clearResultButton");
 const textToolStatus = document.getElementById("textToolStatus");
 
+let resultRevision = 0;
+let resultSource = null;
+
 function setStatus(message, state = "idle") {
   textToolStatus.textContent = message;
   textToolStatus.dataset.state = state;
@@ -58,17 +61,19 @@ function renderStatistics() {
   readingTime.textContent = `${statistics.readingMinutes} phút`;
 }
 
-function setResultControlsEnabled(enabled) {
-  copyResultButton.disabled = !enabled;
-  downloadResultButton.disabled = !enabled;
-  clearResultButton.disabled = !enabled;
+function syncResultControls() {
+  const hasResult = resultText.value.length > 0;
+  copyResultButton.disabled = downloadResultButton.disabled = !hasResult || resultSource !== sourceText.value;
+  clearResultButton.disabled = !hasResult;
 }
 
 function renderResult(result, actionLabel) {
   resultText.value = result;
   const hasResult = result.length > 0;
 
-  setResultControlsEnabled(hasResult);
+  resultRevision += 1;
+  resultSource = sourceText.value;
+  syncResultControls();
   setStatus(
     hasResult
       ? `Đã tạo kết quả: ${actionLabel}. Văn bản gốc vẫn được giữ nguyên.`
@@ -81,7 +86,7 @@ function applyTransform(transform, actionLabel) {
   renderResult(transform(sourceText.value), actionLabel);
 }
 
-async function copyText(text) {
+async function copyText(text, stillCurrent) {
   if (!text) {
     throw new Error("empty_result");
   }
@@ -95,6 +100,7 @@ async function copyText(text) {
     }
   }
 
+  if (!stillCurrent()) return;
   const textarea = document.createElement("textarea");
   textarea.value = text;
   textarea.setAttribute("readonly", "");
@@ -112,10 +118,15 @@ async function copyText(text) {
 }
 
 async function copyResult() {
+  if (!resultText.value || resultSource !== sourceText.value) return;
+  const revision = resultRevision;
+  const stillCurrent = () => revision === resultRevision && resultSource === sourceText.value;
   try {
-    await copyText(resultText.value);
+    await copyText(resultText.value, stillCurrent);
+    if (!stillCurrent()) return;
     setStatus("Đã sao chép kết quả.", "success");
   } catch {
+    if (!stillCurrent()) return;
     setStatus("Không thể sao chép tự động. Hãy chọn và sao chép thủ công.", "error");
   }
 }
@@ -125,6 +136,8 @@ function downloadResult() {
     setStatus("Không có kết quả để tải xuống.", "error");
     return;
   }
+
+  if (resultSource !== sourceText.value) return;
 
   const blob = new Blob([resultText.value], {
     type: "text/plain;charset=utf-8",
@@ -143,11 +156,20 @@ function downloadResult() {
 
 function clearResult() {
   resultText.value = "";
-  setResultControlsEnabled(false);
+  resultRevision += 1;
+  resultSource = null;
+  syncResultControls();
   setStatus("Đã xóa kết quả. Văn bản gốc vẫn được giữ nguyên.", "idle");
 }
 
-sourceText.addEventListener("input", renderStatistics);
+sourceText.addEventListener("input", () => {
+  renderStatistics();
+  if (!resultText.value || resultSource === null || resultSource === sourceText.value) return;
+  resultRevision += 1;
+  resultSource = null;
+  syncResultControls();
+  setStatus("Đây là kết quả cũ. Văn bản gốc đã thay đổi; hãy chạy lại thao tác trước khi sao chép hoặc tải xuống.", "error");
+});
 uppercaseButton.addEventListener("click", () =>
   applyTransform(toUppercase, "chuyển thành chữ hoa"),
 );
@@ -174,4 +196,4 @@ downloadResultButton.addEventListener("click", downloadResult);
 clearResultButton.addEventListener("click", clearResult);
 
 renderStatistics();
-setResultControlsEnabled(false);
+syncResultControls();
