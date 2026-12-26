@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Unix 时间戳转换工具 | 实时双向转换 | Free Tools</title>
+    <link rel="canonical" href="https://freetools.best/timestamp.html">
     <meta name="description" content="在线 Unix 时间戳转换工具。支持秒(10位)与毫秒(13位)实时双向转换，提供当前时间获取及常用编程语言时间戳获取代码，纯前端运行，极速响应。">
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="ui/utilities.css">
+    <link rel="stylesheet" href="ui/font.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+
         .mono { font-family: 'JetBrains Mono', monospace; }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -20,11 +21,13 @@
             -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
         }
     </style>
+    <link rel="stylesheet" href="ui/site.css">
+    <link rel="icon" href="/favicon.svg">
 </head>
-<body class="min-h-screen pb-12">
+<body data-page="timestamp" class="min-h-screen pb-12">
 
 <div id="nav-placeholder"></div>
-<script src="nav.js"></script>
+<script defer src="nav.js"></script>
 
 <div class="max-w-4xl mx-auto px-4 pt-8">
     <header class="text-center mb-10">
@@ -38,7 +41,7 @@
                 <div class="space-y-2">
                     <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Unix 时间戳 (秒/毫秒)</label>
                     <div class="flex gap-2">
-                        <input type="number" id="tsInput" class="flex-1 p-4 bg-gray-50 border border-gray-200 rounded-xl mono focus:ring-2 focus:ring-blue-500 outline-none" placeholder="例如: 1716200000">
+                        <input type="number" id="tsInput" aria-label="时间戳" class="flex-1 p-4 bg-gray-50 border border-gray-200 rounded-xl mono focus:ring-2 focus:ring-blue-500 outline-none" placeholder="例如: 1716200000">
                         <button onclick="useCurrentTs()" class="px-4 py-2 bg-blue-50 text-blue-600 font-bold rounded-xl hover:bg-blue-100 transition-colors text-sm">现在</button>
                     </div>
                 </div>
@@ -49,7 +52,7 @@
 
                 <div class="space-y-2">
                     <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">北京时间 (YYYY-MM-DD HH:mm:ss)</label>
-                    <input type="text" id="dateInput" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl mono focus:ring-2 focus:ring-blue-500 outline-none" placeholder="2024-05-20 18:00:00">
+                    <input type="text" id="dateInput" aria-label="日期和时间" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl mono focus:ring-2 focus:ring-blue-500 outline-none" placeholder="2024-05-20 18:00:00">
                 </div>
             </div>
 
@@ -73,6 +76,7 @@
             </table>
         </div>
     </main>
+    <aside class="ad-space" aria-label="广告"></aside>
     <article class="max-w-4xl mx-auto mt-16 p-8 bg-white rounded-[2rem] border border-gray-100 shadow-sm text-gray-600 leading-relaxed">
         <h2 class="text-2xl font-bold text-gray-900 mb-6">2026 Unix 时间戳：程序员的必备手册</h2>
         <div class="space-y-4">
@@ -83,6 +87,7 @@
             <p>无论您使用的是 Python、JavaScript、Java 还是 PHP，我们在页面下方为您整理了获取当前时间戳的常用函数。实时转换、本地处理，无需频繁翻阅文档。</p>
         </div>
     </article>
+    <section class="related"><h2>相关工具</h2><a href="timer.html">在线全屏倒计时器</a><a href="code-formatter.html">代码美化 & 压缩</a></section>
 </div>
 
 <script>

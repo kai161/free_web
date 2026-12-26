@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>JSON 格式化与实时校验工具 | 离线 Diff 比对 | Free Tools</title>
+    <link rel="canonical" href="https://freetools.best/json.html">
     <meta name="description" content="专业的 JSON 实时校验与格式化工具。支持边输入边比对、语法错误精准定位。100% 纯本地运行，保护隐私，拒绝数据上传。">
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsdiff/5.2.0/diff.min.js"></script>
+    <link rel="stylesheet" href="ui/utilities.css">
+    <link rel="stylesheet" href="ui/font.css">
+    <script src="ui/diff.min.js"></script>
 
     <style>
         .no-scrollbar::-webkit-scrollbar {
@@ -21,9 +23,8 @@
             scrollbar-width: none;  /* Firefox */
             -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
         }
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fira+Code&display=swap');
 
-        body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f8fafc; overflow: hidden; }
+
 
         /* 核心：保证底层的高亮层和顶层的输入框文字排版绝对一致 */
         .sync-text {
@@ -41,21 +42,21 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
+    <link rel="stylesheet" href="ui/site.css">
 </head>
-<body class="min-h-screen">
+<body data-page="json" class="min-h-screen">
 
 <div id="nav-placeholder"></div>
-<script src="nav.js"></script>
+<script defer src="nav.js"></script>
 
 <div class="max-w-full mx-auto px-4 sm:px-6 pt-2" id="main-wrapper">
 
     <header class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
-        <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
-            <span class="text-2xl">⚖️</span> 实时 JSON 比对引擎
+        <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2"> 实时 JSON 比对引擎
         </h1>
         <div class="flex gap-4">
-            <span class="text-xs bg-red-100 text-red-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-red-200">左侧标红：缺失或删除项</span>
-            <span class="text-xs bg-green-100 text-green-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-green-200">右侧标绿：新增或修改项</span>
+            <span class="text-xs bg-red-100 text-red-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-red-200">A 标红：缺失或删除项</span>
+            <span class="text-xs bg-green-100 text-green-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-green-200">B 标绿：新增或修改项</span>
         </div>
     </header>
 
@@ -63,7 +64,7 @@
 
         <section class="bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
             <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-                <span class="font-extrabold text-gray-700">📄 JSON A (原数据)</span>
+                <span class="font-extrabold text-gray-700">JSON A (原数据)</span>
                 <div class="flex gap-2">
                     <button onclick="formatJSON('A', false)" class="px-3 py-1 text-sm bg-white border border-gray-300 hover:border-purple-500 hover:text-purple-600 font-semibold rounded transition-colors shadow-sm">美化</button>
                     <button onclick="formatJSON('A', true)" class="px-3 py-1 text-sm bg-white border border-gray-300 hover:border-purple-500 hover:text-purple-600 font-semibold rounded transition-colors shadow-sm">压缩</button>
@@ -73,7 +74,7 @@
 
             <div class="relative flex-1 bg-white overflow-hidden group">
                 <pre id="diffA" class="sync-text absolute inset-0 w-full h-full p-4 m-0 overflow-hidden text-transparent pointer-events-none z-0"></pre>
-                <textarea id="jsonA" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="在此输入或粘贴 JSON A..."></textarea>
+                <textarea id="jsonA" aria-label="JSON A" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="在此输入或粘贴 JSON A..."></textarea>
             </div>
 
             <div id="statusA" class="bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-500 border-t border-gray-200">准备就绪</div>
@@ -81,7 +82,7 @@
 
         <section class="bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
             <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-                <span class="font-extrabold text-gray-700">📄 JSON B (新数据)</span>
+                <span class="font-extrabold text-gray-700">JSON B (新数据)</span>
                 <div class="flex gap-2">
                     <button onclick="formatJSON('B', false)" class="px-3 py-1 text-sm bg-white border border-gray-300 hover:border-blue-500 hover:text-blue-600 font-semibold rounded transition-colors shadow-sm">美化</button>
                     <button onclick="formatJSON('B', true)" class="px-3 py-1 text-sm bg-white border border-gray-300 hover:border-blue-500 hover:text-blue-600 font-semibold rounded transition-colors shadow-sm">压缩</button>
@@ -91,13 +92,14 @@
 
             <div class="relative flex-1 bg-white overflow-hidden group">
                 <pre id="diffB" class="sync-text absolute inset-0 w-full h-full p-4 m-0 overflow-hidden text-transparent pointer-events-none z-0"></pre>
-                <textarea id="jsonB" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="在此输入或粘贴 JSON B..."></textarea>
+                <textarea id="jsonB" aria-label="JSON B" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="在此输入或粘贴 JSON B..."></textarea>
             </div>
 
             <div id="statusB" class="bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-500 border-t border-gray-200">准备就绪</div>
         </section>
 
     </main>
+    <aside class="ad-space" aria-label="广告"></aside>
     <article class="max-w-4xl mx-auto mt-16 p-8 bg-white rounded-[2rem] border border-gray-100 shadow-sm text-gray-600 leading-relaxed">
         <h2 class="text-2xl font-bold text-gray-900 mb-6">2026 JSON 实时校验与 Diff 比对指南</h2>
         <div class="space-y-4">
@@ -108,6 +110,7 @@
             <p>JSON 往往包含用户信息、Token 或私密配置。使用在线解析器存在极大的泄露风险。我们的工具 100% 离线运行，是您处理生产环境数据的安全选择。</p>
         </div>
     </article>
+    <section class="related"><h2>相关工具</h2><a href="text_diff.html">实时文本比对</a><a href="code-formatter.html">代码美化 & 压缩</a><a href="url-encode.html">URL 编码与解码</a></section>
 </div>
 
 <script>

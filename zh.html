@@ -3,19 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <title>免费在线图片压缩 | 支持JPG/WebP | 100%纯前端 | Squeeze It</title>
-    <meta name="description" content="一款免费纯本地的图片压缩工具。自由选择转换为JPG或保留透明度的WebP格式，瞬间缩小图片体积。所有处理均在您的浏览器本地完成，绝不泄露隐私。">
+
+    <title>在线图片压缩到指定大小（20KB、50KB、100KB、200KB）- FreeTools</title>
+    <link rel="canonical" href="https://freetools.best/zh.html">
+    <meta name="description" content="免费将照片压缩到指定 KB 以内，支持自定义文件大小上限。自由选择转换为JPG或保留透明度的WebP格式，瞬间缩小图片体积。所有处理均在您的浏览器本地完成，绝不泄露隐私。">
     <meta name="keywords" content="在线图片压缩, 免费图片压缩, 图片转WebP, 纯前端图片处理, 压缩JPG, 压缩PNG保留透明度">
-    
-    <link rel="alternate" hreflang="en" href="https://squeeze.freetools.best/" />
-    <link rel="alternate" hreflang="zh-Hans" href="https://squeeze.freetools.best/zh.html" />
-    <link rel="alternate" hreflang="x-default" href="https://squeeze.freetools.best/" />
+
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="ui/utilities.css">
+    <link rel="stylesheet" href="ui/font.css">
     <style>
         /* 隐藏滚动条但保留滚动功能 */
         .no-scrollbar::-webkit-scrollbar {
@@ -27,30 +25,26 @@
             -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
         }
 
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
-        body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f8fafc; }
+
         .gradient-text { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .feature-tag { background: rgba(59, 130, 246, 0.1); color: #2563eb; padding: 4px 12px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; }
         input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; background: #2563eb; border-radius: 50%; cursor: pointer; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
         .pattern-checkerboard { background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px; }
     </style>
+    <link rel="stylesheet" href="ui/site.css">
 </head>
-<body class="min-h-screen py-12 px-4 relative">
+<body data-page="zh" class="min-h-screen py-12 px-4 relative">
 
 <div id="nav-placeholder"></div>
-<script src="nav.js"></script>
+<script defer src="nav.js"></script>
 
     <div class="max-w-4xl mx-auto pt-8">
         <header class="text-center mb-12">
-            <div class="inline-flex items-center gap-2 mb-4">
-                <span class="feature-tag">🛡️ 100% 纯前端处理</span>
-                <span class="feature-tag">⚡ 毫秒级极速输出</span>
-            </div>
             <h1 class="text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
-                免费在线图片压缩：<br> <span class="gradient-text">Squeeze It.</span>
+                在线图片压缩
             </h1>
             <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-                自由选择转换为高兼容的 JPG 或保留透明度的 WebP。照片**绝不离开您的设备**，安全保护隐私。
+                选择照片后，可指定 20、50、100、200 KB 或自定义上限。照片在浏览器本地处理。
             </p>
         </header>
 
@@ -60,8 +54,8 @@
                 <div class="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform shadow-inner">
                     <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
                 </div>
-                <h2 class="text-2xl font-bold text-gray-800">将图片拖拽至此</h2>
-                <p class="text-gray-500 mt-2">或者点击此处选择文件 (支持 JPG, PNG, WebP)</p>
+                <h2 class="text-2xl font-bold text-gray-800">选择图片</h2>
+                <p class="text-gray-500 mt-2">或将 JPG、PNG、WebP 拖到这里</p>
             </section>
 
             <section id="editorArea" class="hidden border-t border-gray-100 p-8 lg:p-12">
@@ -75,9 +69,9 @@
 
                     <div class="space-y-6">
                         <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">压缩设置</p>
-                        
+
                         <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 space-y-6">
-                            
+
                             <div>
                                 <div class="flex justify-between items-center mb-3">
                                     <span class="text-gray-500 text-xs uppercase font-semibold tracking-wider">输出格式</span>
@@ -88,6 +82,17 @@
                                 </div>
                             </div>
 
+                            <label class="block text-sm font-semibold text-gray-700">文件大小上限（KB）
+                                <input id="limitKB" type="number" min="1" step="1" placeholder="留空手动调画质" class="mt-2 w-full border rounded-lg p-2">
+                            </label>
+                            <div class="flex flex-wrap gap-2 text-sm text-blue-700" id="presets">
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="20">20</button>
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="50">50</button>
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="100">100</button>
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="200">200</button>
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="">手动</button>
+                            </div>
+                            <p id="resultInfo" role="status" class="text-sm text-gray-600"></p>
                             <hr class="border-gray-200">
 
                             <div>
@@ -101,7 +106,7 @@
                                         <div id="sizeInfo" class="text-2xl font-bold text-gray-800">0 KB</div>
                                     </div>
                                 </div>
-                                <input type="range" id="quality" min="1" max="100" value="80" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                <input type="range" id="quality" aria-label="画质" min="1" max="100" value="80" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
                             </div>
                         </div>
 
@@ -117,27 +122,24 @@
                 </div>
             </section>
         </main>
+    <aside class="ad-space" aria-label="广告"></aside>
         <article class="max-w-4xl mx-auto mt-16 p-8 bg-white rounded-[2rem] border border-gray-100 shadow-sm text-gray-600 leading-relaxed">
-            <h2 class="text-2xl font-bold text-gray-900 mb-6">为什么选择离线图片压缩工具？</h2>
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">如何把照片压到指定大小？</h2>
             <div class="space-y-4">
-                <p>在互联网高度发达的今天，隐私安全成为了首要考虑因素。传统的在线图片压缩工具通常需要将您的照片上传到远程服务器进行处理，这不仅存在隐私泄露的风险，还会受到网络带宽的限制。我们的<strong>纯前端图片压缩工具</strong>采用 WebAssembly 技术，所有压缩逻辑均在您的浏览器本地完成，数据绝不离机。</p>
+                <p>选择图片后，点击 20、50、100 或 200 KB，也可以输入自己的上限。浏览器会先调整画质，必要时缩小像素尺寸。下载前请核对设置区的尺寸和文件大小。</p>
                 <h3 class="font-bold text-gray-800">如何平衡图片体积与画质？</h3>
-                <p>图片体积过大会直接影响网站的加载速度（LCP 评分）。通过调节压缩质量（Quality），您可以有效地移除图片中肉眼难以察觉的冗余数据。通常建议将质量设为 70%-80%，这可以在保持视觉清晰度的同时，减少 50% 以上的文件体积，非常适合用于网页开发、社交媒体分享和存储空间优化。</p>
+                <p>如果报名系统要求固定宽高，选择「手动」并拖动画质滑块，保留原图尺寸。这里按 1 KB 等于 1000 字节计算。</p>
                 <h3 class="font-bold text-gray-800">支持哪些格式？</h3>
-                <p>本工具支持主流的 JPG、PNG、WebP 及 GIF 格式。对于摄影师、前端开发者和办公族来说，这是一款无需安装、即开即用的高效生产力辅助工具。</p>
+                <p>支持导入 JPG、PNG 和 WebP。透明图片建议导出为 WebP，导出为 JPG 时透明区域会填充为白色。图片处理在本机完成。</p>
             </div>
         </article>
+    <section class="related"><h2>相关工具</h2><a href="image-resize.html">图片尺寸调整</a><a href="image-crop.html">图片裁剪</a><a href="image-convert.html">图片格式转换</a></section>
         <footer class="mt-12 pt-8 text-center text-gray-400 text-sm">
-            <p>&copy; 2026 Squeeze It. 免费且保护隐私的图片压缩工具。</p>
+            <p>&copy; 2026 FreeTools.best</p>
         </footer>
     </div>
 
     <script>
-        function switchLang(lang) {
-            localStorage.setItem('squeeze_lang', lang);
-            window.location.href = lang === 'en' ? '/' : '/zh.html';
-        }
-
         const fileInput = document.getElementById('fileInput');
         const dropZone = document.getElementById('dropZone');
         const editorArea = document.getElementById('editorArea');
@@ -162,7 +164,7 @@
                 });
                 e.target.classList.add('bg-white', 'shadow-sm', 'text-blue-600');
                 e.target.classList.remove('text-gray-500');
-                
+
                 // 更新格式并重新压缩
                 selectedFormat = e.target.getAttribute('data-format');
                 compress(); 
@@ -207,37 +209,89 @@
             compress();
         };
 
-        function compress() {
+        const limitKB = document.getElementById('limitKB');
+        const resultInfo = document.getElementById('resultInfo');
+        let revision = 0;
+        let previewURL;
+        limitKB.oninput = compress;
+        document.getElementById('presets').onclick = event => {
+            if (event.target.tagName !== 'BUTTON') return;
+            limitKB.value = event.target.value;
+            compress();
+        };
+
+        async function compress() {
+            if (!originalImage.naturalWidth) return;
+            const id = ++revision;
+            const format = selectedFormat;
+            const limit = Number(limitKB.value) * 1000;
+            document.querySelectorAll('#presets button').forEach(btn => {
+                btn.setAttribute('aria-pressed', btn.value === limitKB.value);
+            });
+            qualityInput.disabled = !!limit;
+            downloadBtn.disabled = true;
+            sizeInfo.textContent = '?';
+            if (!limitKB.validity.valid) {
+                resultInfo.textContent = '请输入正整数 KB，或留空手动调整。';
+                return;
+            }
+            resultInfo.textContent = '正在压缩…';
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
-            canvas.width = originalImage.width;
-            canvas.height = originalImage.height;
-
-            // 如果选择了JPG，必须铺一层白底，否则原图透明区域会变成黑色
-            if (selectedFormat === 'image/jpeg') {
-                ctx.fillStyle = '#FFFFFF';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const encode = q => new Promise(resolve => canvas.toBlob(resolve, format, q / 100));
+            let scale = 1;
+            try {
+                while (id === revision) {
+                    canvas.width = Math.max(1, Math.floor(originalImage.naturalWidth * scale));
+                    canvas.height = Math.max(1, Math.floor(originalImage.naturalHeight * scale));
+                    if (format === 'image/jpeg') {
+                        ctx.fillStyle = 'white';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+                    ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+                    let low = limit ? 40 : Number(qualityInput.value);
+                    let high = limit ? 95 : low;
+                    let best;
+                    while (low <= high) {
+                        const q = Math.floor((low + high) / 2);
+                        const blob = await encode(q);
+                        if (id !== revision) return;
+                        if (!blob || blob.type !== format) throw new Error();
+                        if (!limit || blob.size <= limit) {
+                            best = {blob, q};
+                            low = q + 1;
+                        } else {
+                            high = q - 1;
+                        }
+                    }
+                    if (!best) {
+                        if (Math.max(canvas.width, canvas.height) <= 32) {
+                            resultInfo.textContent = '无法满足上限，请调大 KB 数值。';
+                            return;
+                        }
+                        scale *= 0.75;
+                        continue;
+                    }
+                    if (previewURL) URL.revokeObjectURL(previewURL);
+                    preview.src = previewURL = URL.createObjectURL(best.blob);
+                    qualityInput.value = best.q;
+                    qualityVal.textContent = best.q + '%';
+                    sizeInfo.textContent = (best.blob.size / 1000).toFixed(2) + ' KB';
+                    resultInfo.textContent = (scale < 1 ? '已缩小尺寸至 ' : '保留原尺寸 ') +
+                        canvas.width + ' × ' + canvas.height + ' px · ' + best.blob.size + ' 字节';
+                    downloadBtn.onclick = () => {
+                        const link = document.createElement('a');
+                        link.href = previewURL;
+                        link.download = 'squeezed_' + originalFileName.replace(/\.[^.]+$/, '') +
+                            (format === 'image/jpeg' ? '.jpg' : '.webp');
+                        link.click();
+                    };
+                    downloadBtn.disabled = false;
+                    return;
+                }
+            } catch {
+                if (id === revision) resultInfo.textContent = '编码失败，请换用 JPG 或较小的图片。';
             }
-            
-            ctx.drawImage(originalImage, 0, 0);
-            
-            const quality = qualityInput.value / 100;
-            const compressedDataUrl = canvas.toDataURL(selectedFormat, quality);
-            preview.src = compressedDataUrl;
-            
-            const sizeInBytes = Math.round((compressedDataUrl.length - 22) * 3 / 4);
-            sizeInfo.innerText = (sizeInBytes / 1024).toFixed(1) + ' KB';
-
-            // 根据选择动态修改后缀名
-            const ext = selectedFormat === 'image/jpeg' ? 'jpg' : 'webp';
-            let baseName = originalFileName.includes('.') ? originalFileName.substring(0, originalFileName.lastIndexOf('.')) : originalFileName;
-
-            downloadBtn.onclick = () => {
-                const link = document.createElement('a');
-                link.href = compressedDataUrl;
-                link.download = `squeezed_${baseName}.${ext}`; 
-                link.click();
-            };
         }
     </script>
 
