@@ -7,7 +7,7 @@
     const language = ['zh','en'].includes(override) ? override : pref;
     if (language === 'zh' || (language !== 'en' && /^zh(?:[-_]|$)/i.test(navigator.language || navigator.userLanguage || 'zh'))) return;
     url.searchParams.delete('lang');
-    const english = new URL('en/index.html', url);
+    const english = new URL('en/', url);
     english.search = url.search;
     english.hash = url.hash;
     location.replace(english.href);

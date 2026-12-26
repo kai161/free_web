@@ -16,10 +16,10 @@
     const nav = document.getElementById('nav-placeholder');
     const switcher = nav.querySelector('[hreflang]');
     nav.innerHTML = `<nav aria-label="主导航">
-        <a class="brand" href="index.html"><span>${box}</span>FreeTools</a>
-        <a href="index.html" data-view="all">工具目录</a>
-        <a href="index.html#saved" data-view="saved">${star}我的收藏</a>
-        <a href="index.html#recent" data-view="recent">${historyIcon}最近使用</a>
+        <a class="brand" href="./"><span>${box}</span>FreeTools</a>
+        <a href="./" data-view="all">工具目录</a>
+        <a href="./#saved" data-view="saved">${star}我的收藏</a>
+        <a href="./#recent" data-view="recent">${historyIcon}最近使用</a>
         <span class="privacy">${svg('M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6')}本地处理</span>
     </nav>`;
     if (switcher) {

@@ -47,6 +47,6 @@ node scripts/test-pdf-to-image.cjs
 
 在根目录运行 `python generate_sitemap.py` 生成主站地图，然后运行 `python check_search.py` 本地检查标题、描述、规范链接、结构化数据语法及站内链接。
 
-发布后可以在 [Search Console 站点地图](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Afreetools.best) 提交 `https://freetools.best/sitemap.xml`。
+发布后可以在 [Search Console 站点地图](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Afreetools.best) 提交 `https://www.freetools.best/sitemap.xml`。
 
 也可以在本地终端设置短期 OAuth 令牌环境变量 `GSC_ACCESS_TOKEN`，运行 `python check_search.py --submit`。需要 [webmasters 权限](https://developers.google.com/webmaster-tools/v1/sitemaps/submit)。不要将令牌写入代码或静态资源。脚本确认线上和本地站点地图一致后才会向域名资源 `sc-domain:freetools.best` 发送提交请求。Google 决定是否收录各页面。
