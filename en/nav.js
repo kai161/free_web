@@ -16,10 +16,10 @@
     const nav = document.getElementById('nav-placeholder');
     const switcher = nav.querySelector('[hreflang]');
     nav.innerHTML = `<nav aria-label="Main navigation">
-        <a class="brand" href="index.html"><span>${box}</span>FreeTools</a>
-        <a href="index.html" data-view="all">Tools</a>
-        <a href="index.html#saved" data-view="saved">${star}Saved</a>
-        <a href="index.html#recent" data-view="recent">${historyIcon}Recent</a>
+        <a class="brand" href="./"><span>${box}</span>FreeTools</a>
+        <a href="./" data-view="all">Tools</a>
+        <a href="./#saved" data-view="saved">${star}Saved</a>
+        <a href="./#recent" data-view="recent">${historyIcon}Recent</a>
         <span class="privacy">${svg('M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6')}Local processing</span>
     </nav>`;
     if (switcher) {

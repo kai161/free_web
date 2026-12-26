@@ -12,8 +12,8 @@ from xml.etree import ElementTree
 from generate_sitemap import site_pages
 
 ROOT = Path(__file__).resolve().parent
-BASE = 'https://freetools.best/'
-SITEMAP = BASE + 'sitemap.xml'
+BASE = 'https://www.freetools.best/'
+SITEMAP = 'https://www.freetools.best/sitemap.xml'
 
 
 class Page(HTMLParser):
@@ -23,6 +23,7 @@ class Page(HTMLParser):
         self.alternates = {}
         self.title = ''
         self.metadata = {}
+        self.schemas = []
         self.links = set()
         self.canonical = []
         self.headings = 0
@@ -51,7 +52,7 @@ class Page(HTMLParser):
         if self.capture == 'title':
             self.title += data
         if self.capture == 'json':
-            json.loads(data)
+            self.schemas.append(json.loads(data))
 
     def handle_endtag(self, tag):
         if tag in ('script', 'title'):
@@ -79,6 +80,11 @@ def validate():
         if page.canonical != [url] or page.headings != 1 or 'noindex' in page.metadata.get('robots', '').lower():
             raise ValueError('Check canonical, H1 and robots at ' + url)
         home = BASE + 'en/' if url.startswith(BASE + 'en/') else BASE
+        language = 'en' if home != BASE else 'zh-CN'
+        kind = 'WebSite' if url == home else 'WebApplication'
+        if not any(item.get('@type') == kind and item.get('url') == url
+                   and item.get('inLanguage') == language for item in page.schemas):
+            raise ValueError('Check structured data URL, type and language at ' + url)
         if url != home and url not in pages[home].links:
             raise ValueError('Missing homepage link to ' + url)
         slug = url[len(home):]

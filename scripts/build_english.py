@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EN = ROOT / 'en'
-BASE = 'https://freetools.best/'
+BASE = 'https://www.freetools.best/'
 WORDS = json.loads((ROOT / 'scripts/en.json').read_text('utf8'))
 WORDS.update({'转换方式':'Mode','复制结果':'Copy result','复制':'Copy ','统计':'counts','当前北京时间：':'Local time: '})
 PATTERN = re.compile('|'.join(map(re.escape, sorted(WORDS, key=len, reverse=True))))
@@ -39,6 +39,14 @@ GUIDES = {
 }
 
 
+EXAMPLES = {
+    'timestamp': ('Seconds or milliseconds?', 'Try 1704067200 and 1704067200000. Both represent midnight UTC on January 1, 2024. The converter displays local time, so in UTC+8 you will see 08:00.'),
+    'json': ('Why does valid-looking JSON fail?', 'Try {"id":42,} in the first pane. Remove the comma after 42 and format again. Compare it with {"id":"42"} in the second pane. The quotes change the value from a number to a string.'),
+    'base64': ('Should I keep the data URL prefix?', 'For an HTML image source, keep the entire data URL, including data:image/png;base64, for PNG files. If an API asks for raw Base64, send only the part after the first comma.'),
+    'pdf-to-image': ('How can I export a cover and three pages?', 'Enter 1,3-5 to export pages 1, 3, 4 and 5. Count from the first page of the file, including the cover. Choose PNG for fine text or JPG for photos.'),
+}
+
+
 def translate(source):
     source = re.sub(r'^\s*//[^\n]*[一-鿿][^\n]*', '', source, flags=re.M)
     source = re.sub(r'/\*[^*]*[一-鿿][^*]*\*/', '', source)
@@ -64,10 +72,12 @@ def build():
         zh = BASE + ('' if home else page.name)
         en = BASE + 'en/' + ('' if home else slug)
         alts = '\n'.join(f'    <link rel="alternate" hreflang="{lang}" href="{url}">' for lang,url in [('zh-CN',zh),('en',en),('x-default',zh)])
+        zh_link = '../' if home else '../' + page.name
+        en_link = 'en/' if home else 'en/' + slug
         src = page.read_text('utf8')
         src = re.sub(r'    <link rel="alternate" hreflang=.*\n','',src)
         src = src.replace('</title>', '</title>\n'+alts,1)
-        src = re.sub(r'<div id="nav-placeholder">.*?</div>',f'<div id="nav-placeholder"><a class="language" lang="en" hreflang="en" href="en/{slug}">English</a></div>',src)
+        src = re.sub(r'<div id="nav-placeholder">.*?</div>',f'<div id="nav-placeholder"><a class="language" lang="en" hreflang="en" href="{en_link}">English</a></div>',src)
         if src != page.read_text('utf8'):
             page.write_text(src,'utf8')
         body = src.split('</head>',1)[1]
@@ -77,7 +87,7 @@ def build():
         body = body.replace('href="zh.html"', 'href="image-compressor.html"')
         body = body.replace('src="ui/toolbox.svg"', 'src="../ui/toolbox.svg"')
         body = re.sub(r'src="ui/(workspace.js|extra.js|diff.min.js|qrcode.min.js)"',r'src="../ui/\1"',body)
-        body = body.replace('<div id="nav-placeholder"></div>', f'<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="../{page.name}">中文</a></div>')
+        body = body.replace('<div id="nav-placeholder"></div>', f'<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="{zh_link}">中文</a></div>')
         name = re.search(r'<h1[^>]*>(.*?)</h1>',body,re.S)[1].strip()
         if home:
             name='FreeTools'
@@ -89,6 +99,9 @@ def build():
             desc=re.sub('<.*?>','',desc[1]).strip() if desc else ''
             if len(desc)<54 or 'Loading' in desc: desc=GUIDES[page.stem]
             guide=f'<article class="bg-white"><h2>Usage tips</h2><p>{GUIDES[page.stem]}</p></article>'
+            if page.stem in EXAMPLES:
+                question, answer = EXAMPLES[page.stem]
+                guide = guide.replace('</article>', f'<h2>{question}</h2><p>{answer}</p></article>')
             body=body.replace('<section class="related">',guide+'\n    <section class="related">')
         schema={'@context':'https://schema.org','@type':'WebSite' if home else 'WebApplication','name':name,'url':en,'description':desc,'inLanguage':'en'}
         if not home:

@@ -7,4 +7,4 @@ Disallow: /_next/
 Disallow: /_vercel/
 
 # 告诉搜索引擎 Sitemap 的绝对路径
-Sitemap: https://freetools.best/sitemap.xml
+Sitemap: https://www.freetools.best/sitemap.xml
