@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../ui/utilities.css">
+    <link rel="stylesheet" href="../ui/font.css">
+    <script src="../ui/qrcode.min.js"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
+        }
+        .gradient-text { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+    <link rel="stylesheet" href="../ui/site.css">
+
+    <title>QR Code Generator Online - FreeTools</title>
+    <meta name="description" content="Paste your text or a complete URL and select a size. Higher error correction makes a denser code. Scan the saved PNG before printing it.">
+    <link rel="canonical" href="https://freetools.best/en/qrcode.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://freetools.best/qrcode.html">
+    <link rel="alternate" hreflang="en" href="https://freetools.best/en/qrcode.html">
+    <link rel="alternate" hreflang="x-default" href="https://freetools.best/qrcode.html">
+    <meta property="og:title" content="QR Code Generator Online">
+    <meta property="og:description" content="Paste your text or a complete URL and select a size. Higher error correction makes a denser code. Scan the saved PNG before printing it.">
+    <meta property="og:url" content="https://freetools.best/en/qrcode.html">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "QR Code Generator", "url": "https://freetools.best/en/qrcode.html", "description": "Paste your text or a complete URL and select a size. Higher error correction makes a denser code. Scan the saved PNG before printing it.", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body data-page="qrcode" class="min-h-screen py-12 px-4">
+
+<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="../qrcode.html">中文</a></div>
+<script defer src="nav.js"></script>
+
+<div class="max-w-4xl mx-auto pt-8">
+    <header class="text-center mb-12">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">
+            QR Code Generator
+        </h1>
+    </header>
+
+    <main class="bg-white rounded-[2rem] shadow-xl shadow-orange-100/50 border border-gray-100 p-8 lg:p-12">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Text or URL</label>
+                    <textarea id="qrInput" aria-label="QR code content" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none resize-none h-32" placeholder="https://freetools.best"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Image size</label>
+                        <select id="qrSize" aria-label="Image size" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg outline-none">
+                            <option value="128">128 × 128</option>
+                            <option value="256" selected>256 × 256</option>
+                            <option value="512">512 × 512</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">Error correction</label>
+                        <select id="qrLevel" aria-label="Error correction" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg outline-none">
+                            <option value="L">L (7%)</option>
+                            <option value="M">M (15%)</option>
+                            <option value="Q">Q (25%)</option>
+                            <option value="H" selected>H (30%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="btnGenerate" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-orange-200 transition-transform active:scale-[0.98] text-lg">
+                    Generate QR code
+                </button>
+            </div>
+
+            <div class="flex flex-col items-center justify-center p-8 border-2 border-dashed border-gray-200 rounded-2xl bg-gray-50 min-h-[350px]">
+                <div id="qrContainer" class="bg-white p-4 rounded-xl shadow-sm mb-6 min-w-[200px] min-h-[200px] flex items-center justify-center">
+                    <span class="text-gray-400 text-sm">Your code will appear here</span>
+                </div>
+
+                <button id="btnDownload" class="hidden px-8 py-3 bg-gray-800 hover:bg-gray-900 text-white font-semibold rounded-full shadow-md transition-colors flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    Save PNG
+                </button>
+            </div>
+        </div>
+    </main>
+    <aside class="ad-space" aria-label="Advertisement"></aside>
+
+    <article class="bg-white"><h2>Usage tips</h2><p>Paste your text or a complete URL and select a size. Higher error correction makes a denser code. Scan the saved PNG before printing it.</p></article>
+    <section class="related"><h2>Related tools</h2><a href="url-encode.html">URL Encoder & Decoder</a><a href="image-resize.html">Image Resizer</a></section>
+</div>
+
+<script>
+    const qrInput = document.getElementById('qrInput');
+    const qrSize = document.getElementById('qrSize');
+    const qrLevel = document.getElementById('qrLevel');
+    const qrContainer = document.getElementById('qrContainer');
+    const btnGenerate = document.getElementById('btnGenerate');
+    const btnDownload = document.getElementById('btnDownload');
+    let qrcode = null;
+
+    function generateQR() {
+        const text = qrInput.value.trim();
+        if (!text) {
+            alert('Enter text or a URL first.');
+            return;
+        }
+
+        qrContainer.innerHTML = '';
+
+        const size = parseInt(qrSize.value);
+
+        qrcode = new QRCode(qrContainer, {
+            text: text,
+            width: size,
+            height: size,
+            colorDark : "#000000",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel[qrLevel.value]
+        });
+
+        btnDownload.classList.remove('hidden');
+    }
+
+    btnGenerate.addEventListener('click', generateQR);
+
+    btnDownload.addEventListener('click', () => {
+
+        const canvas = qrContainer.querySelector('canvas');
+        const img = qrContainer.querySelector('img');
+
+        let dataUrl = '';
+        if (canvas) {
+            dataUrl = canvas.toDataURL("image/png");
+        } else if (img && img.src) {
+            dataUrl = img.src;
+        }
+
+        if (dataUrl) {
+            const link = document.createElement('a');
+            link.download = `qrcode_${new Date().getTime()}.png`;
+            link.href = dataUrl;
+            link.click();
+        }
+    });
+
+    qrInput.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.key === 'Enter') {
+            generateQR();
+        }
+    });
+</script>
+
+</body>
+</html>

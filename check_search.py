@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import quote, urljoin
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
+from generate_sitemap import site_pages
 
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://freetools.best/'
@@ -16,8 +17,10 @@ SITEMAP = BASE + 'sitemap.xml'
 
 
 class Page(HTMLParser):
-    def __init__(self, source):
+    def __init__(self, source, url):
         super().__init__()
+        self.url = url
+        self.alternates = {}
         self.title = ''
         self.metadata = {}
         self.links = set()
@@ -31,12 +34,14 @@ class Page(HTMLParser):
         fields = dict(attrs)
         if tag == 'link' and fields.get('rel') == 'canonical':
             self.canonical.append(fields['href'])
+        elif tag == 'link' and fields.get('rel') == 'alternate':
+            self.alternates[fields['hreflang']] = fields['href']
         elif tag == 'meta' and 'name' in fields:
             self.metadata[fields['name']] = fields.get('content', '')
         elif tag == 'h1':
             self.headings += 1
         elif tag == 'a' and 'href' in fields:
-            self.links.add(urljoin(BASE, fields['href']))
+            self.links.add(urljoin(self.url, fields['href']))
         elif tag == 'title':
             self.capture = 'title'
         elif tag == 'script' and fields.get('type') == 'application/ld+json':
@@ -59,10 +64,7 @@ def locations(xml):
 
 def validate():
     urls = locations((ROOT / 'sitemap.xml').read_bytes())
-    pages = {
-        BASE + ('' if p.name == 'index.html' else p.name): Page(p.read_text('utf8'))
-        for p in ROOT.glob('*.html') if p.name not in {'404.html', 'nav.html'}
-    }
+    pages = {url: Page(p.read_text('utf8'), url) for url, p in site_pages()}
     if set(urls) != pages.keys() or len(urls) != len(pages):
         raise ValueError('Regenerate sitemap.xml with generate_sitemap.py')
     if 'Sitemap: ' + SITEMAP not in (ROOT / 'robots.txt').read_text('utf8').splitlines():
@@ -76,10 +78,16 @@ def validate():
         descriptions.add(desc)
         if page.canonical != [url] or page.headings != 1 or 'noindex' in page.metadata.get('robots', '').lower():
             raise ValueError('Check canonical, H1 and robots at ' + url)
-        if url != BASE and url not in pages[BASE].links:
+        home = BASE + 'en/' if url.startswith(BASE + 'en/') else BASE
+        if url != home and url not in pages[home].links:
             raise ValueError('Missing homepage link to ' + url)
+        slug = url[len(home):]
+        zh = BASE + ('zh.html' if slug == 'image-compressor.html' else slug)
+        en = BASE + 'en/' + ('image-compressor.html' if slug == 'zh.html' else slug)
+        if page.alternates != {'zh-CN': zh, 'en': en, 'x-default': zh} or not {zh, en} <= pages.keys():
+            raise ValueError('Broken language pair at ' + url)
         for link in page.links:
-            if link.startswith(BASE) and link.endswith('.html') and link not in pages and link != BASE + 'index.html':
+            if link.startswith(BASE) and link.endswith('.html') and link not in pages and link.removesuffix('index.html') not in pages:
                 raise ValueError('Broken tool link ' + link)
     print(f'{len(pages)} pages passed local SEO checks')
     return urls

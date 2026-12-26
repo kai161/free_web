@@ -2,6 +2,18 @@
 
 根目录 HTML 为独立静态页面。子站沿用各自的资源和站点地图。
 
+## 中英文版本
+
+根目录为中文，`en/` 为英文。只有根首页自动识别语言。先读链接中的 `lang`，再读用户的 `squeeze_lang` 偏好，最后按浏览器主语言判断。工具直达链接始终保留链接指定的语言。两种语言共用收藏与最近使用记录。
+
+修改根目录页面或工具脚本后，同步更新 `scripts/en.json` 和 `scripts/build_english.py` 中的指南。执行以下命令生成静态英文页面、同步双向 hreflang 并校验站点地图。请勿单独修改生成的英文文件。
+
+```powershell
+python scripts/build_english.py
+python generate_sitemap.py
+python check_search.py
+```
+
 - site.css 定义主站配色、字体、导航、目录与响应式布局，公共导航由 nav.js 加载。
 - workspace.css 和 workspace.js 为新增工具提供工作区、文件选择、状态提示和下载。data-page 指定工具。
 - 空的 .ad-space 容器自动折叠。接入广告时在初始 HTML 中预置占位元素，避免广告加载后推动内容。

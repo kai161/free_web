@@ -2,9 +2,13 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <script src="ui/language.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>免费在线工具箱｜图片压缩、PDF 合并、JSON 格式化与文本比对 - FreeTools</title>
+    <link rel="alternate" hreflang="zh-CN" href="https://freetools.best/">
+    <link rel="alternate" hreflang="en" href="https://freetools.best/en/">
+    <link rel="alternate" hreflang="x-default" href="https://freetools.best/">
     <link rel="canonical" href="https://freetools.best/">
     <meta name="description" content="FreeTools 提供图片压缩与裁剪、PDF 合并拆分、图片转 PDF、字数统计、JSON 格式化与比对等免费工具。在浏览器本地处理文件和文本，支持搜索和收藏。">
     <meta name="keywords" content="在线工具, 程序员工具, 隐私安全, 图片压缩, JSON格式化, 时间戳转换, 文本比对, 免费工具箱">
@@ -19,7 +23,7 @@
 </head>
 <body data-page="index" class="min-h-screen">
 
-<div id="nav-placeholder"></div>
+<div id="nav-placeholder"><a class="language" lang="en" hreflang="en" href="en/index.html">English</a></div>
 <script defer src="nav.js"></script>
 
 <main class="directory">
@@ -36,7 +40,7 @@
     <div class="filter">
         <div><button aria-pressed="true">全部</button><button aria-pressed="false">图片处理</button><button aria-pressed="false">PDF 文档</button><button aria-pressed="false">文本编辑</button><button aria-pressed="false">开发工具</button><button aria-pressed="false">日常工具</button></div>
         <select aria-label="工具分类" id="category"><option value="全部">全部分类</option><option value="图片处理">图片处理</option><option value="PDF 文档">PDF 文档</option><option value="文本编辑">文本编辑</option><option value="开发工具">开发工具</option><option value="日常工具">日常工具</option></select>
-        <span role="status" id="total">22 个工具</span>
+        <span role="status" id="total">26 个工具</span>
     </div>
     <div class="catalog">
         <h2>图片处理</h2>
@@ -87,6 +91,11 @@
             </a>
         </div>
         <h2>文本编辑</h2>
+        <div class="entry" data-group="文本编辑" data-tags="case 大小写 英语 字母">
+            <a href="case-converter.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 18L8 5l6 13M4 14h8M21 12v6m0-3a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></span>
+                <span><strong>英文大小写转换</strong><small>转换大写、小写和单词首字母</small></span>
+            </a>
+        </div>
         <div class="entry" data-group="文本编辑" data-tags="字符统计 论文 word 字节 英语">
             <a href="word-count.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V4h12v4M9 4v16m-4 0h8M16 11h5m-5 4h5m-5 4h5"/></svg></span>
                 <span><strong>字数统计</strong><small>统计汉字、英文单词、字符和行数</small></span>
@@ -103,6 +112,11 @@
             </a>
         </div>
         <h2>开发工具</h2>
+        <div class="entry" data-group="开发工具" data-tags="uuid guid 随机 标识符">
+            <a href="uuid-generator.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4H3v16h2M19 4h2v16h-2M10 6 8 18m8-12-2 12M7 10h11M6 14h11"/></svg></span>
+                <span><strong>UUID 生成器</strong><small>批量生成随机 UUID v4</small></span>
+            </a>
+        </div>
         <div class="entry" data-group="开发工具" data-tags="diff 校验">
             <a href="json.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H7q-2 0-2 3v3q0 3-3 3 3 0 3 3v3q0 3 2 3h2M15 3h2q2 0 2 3v3q0 3 3 3-3 0-3 3v3q0 3-2 3h-2"/></svg></span>
                 <span><strong>JSON 格式化与比对</strong><small>校验 JSON 语法，查看两份数据的差异</small></span>
@@ -134,6 +148,16 @@
             </a>
         </div>
         <h2>日常工具</h2>
+        <div class="entry" data-group="日常工具" data-tags="米 英寸 公斤 磅 温度 MB MiB">
+            <a href="unit-converter.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 15 15 2l7 7L9 22zM6 11l3 3m0-6 2 2m1-5 3 3"/></svg></span>
+                <span><strong>单位换算</strong><small>换算长度、质量、温度和数据容量</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="日常工具" data-tags="日期 天数 倒计时 周数 date">
+            <a href="date-difference.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v16H3zM3 10h18M8 3v4m8-4v4m-8 8h8m-3-3 3 3-3 3"/></svg></span>
+                <span><strong>日期间隔计算</strong><small>计算两个日期之间相差多少天</small></span>
+            </a>
+        </div>
         <div class="entry" data-group="日常工具" data-tags="qr code 链接">
             <a href="qrcode.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v.1"/></svg></span>
                 <span><strong>二维码生成</strong><small>将网址或文字转换为二维码图片</small></span>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../ui/utilities.css">
+    <link rel="stylesheet" href="../ui/font.css">
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .code-font { font-family: 'Fira Code', monospace; tab-size: 2; }
+    </style>
+    <link rel="stylesheet" href="../ui/site.css">
+    <link rel="icon" href="/favicon.svg">
+
+    <title>Code Formatter Online - FreeTools</title>
+    <meta name="description" content="HTML / CSS / JavaScript | Runs locally in your browser">
+    <link rel="canonical" href="https://freetools.best/en/code-formatter.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://freetools.best/code-formatter.html">
+    <link rel="alternate" hreflang="en" href="https://freetools.best/en/code-formatter.html">
+    <link rel="alternate" hreflang="x-default" href="https://freetools.best/code-formatter.html">
+    <meta property="og:title" content="Code Formatter Online">
+    <meta property="og:description" content="HTML / CSS / JavaScript | Runs locally in your browser">
+    <meta property="og:url" content="https://freetools.best/en/code-formatter.html">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Code Formatter", "url": "https://freetools.best/en/code-formatter.html", "description": "HTML / CSS / JavaScript | Runs locally in your browser", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body data-page="code-formatter" class="min-h-screen">
+
+<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="../code-formatter.html">中文</a></div>
+<script defer src="nav.js"></script>
+
+<div class="max-w-6xl mx-auto px-4 pt-8 pb-12">
+    <header class="text-center mb-10">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">Code Formatter</h1>
+        <p class="text-gray-500">HTML / CSS / JavaScript | Runs locally in your browser</p>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
+        <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl shadow-gray-200/50 flex flex-col h-[60vh]">
+            <div class="flex justify-between items-center mb-4">
+                <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Input code</label>
+                <button onclick="clearAll()" class="text-xs text-red-500 font-bold hover:underline">Clear</button>
+            </div>
+            <textarea id="codeInput" aria-label="Source code" class="code-font flex-1 w-full p-4 bg-gray-50 border border-gray-100 rounded-xl outline-none resize-none custom-scrollbar" spellcheck="false" placeholder="Paste HTML, CSS or JS…"></textarea>
+            <div class="mt-6 flex flex-wrap gap-3 justify-center">
+                <button onclick="processCode('A', false)" class="px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors shadow-sm">Format HTML</button>
+                <button onclick="processCode('C', false)" class="px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-colors shadow-sm">Format CSS</button>
+                <button onclick="processCode('J', false)" class="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-sm">Format JS</button>
+            </div>
+        </div>
+
+        <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl shadow-gray-200/50 flex flex-col h-[60vh]">
+            <div class="flex justify-between items-center mb-4">
+                <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Output code</label>
+                <button onclick="copyContent('codeOutput')" class="text-xs text-indigo-600 font-bold hover:underline">Copy </button>
+            </div>
+            <textarea id="codeOutput" aria-label="Output code" class="code-font flex-1 w-full p-4 bg-gray-900 text-green-400 border border-gray-800 rounded-xl outline-none resize-none custom-scrollbar" readonly spellcheck="false" placeholder="Formatted or minified code appears here…"></textarea>
+            <div class="mt-6 flex flex-wrap gap-3 justify-center">
+                <button onclick="processCode('A', true)" class="px-5 py-2.5 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold rounded-lg transition-colors">Minify HTML</button>
+                <button onclick="processCode('C', true)" class="px-5 py-2.5 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold rounded-lg transition-colors">Minify CSS</button>
+                <button onclick="processCode('J', true)" class="px-5 py-2.5 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold rounded-lg transition-colors">Minify JS</button>
+            </div>
+        </div>
+    </main>
+    <aside class="ad-space" aria-label="Advertisement"></aside>
+
+    <article class="bg-white"><h2>Usage tips</h2><p>Select the language that matches your input. This tool uses simple text rules. Review comments, quoted strings and whitespace before using the result in production.</p></article>
+    <section class="related"><h2>Related tools</h2><a href="json.html">JSON Formatter & Diff</a><a href="url-encode.html">URL Encoder & Decoder</a><a href="text-base64.html">Base64 Text Converter</a></section>
+</div>
+
+<script>
+    const input = document.getElementById('codeInput');
+    const output = document.getElementById('codeOutput');
+
+
+    function processCode(type, isMinify) {
+        const rawVal = input.value;
+        if (!rawVal.trim()) return;
+
+        try {
+            if (isMinify) {
+
+                if (type === 'A') {
+
+                    output.value = rawVal.replace(/\x3c!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ');
+                } else if (type === 'C') {
+
+                    output.value = rawVal.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s?\{\s?/g, '{').replace(/\s?\}\s?/g, '}').replace(/\s?;\s?/g, ';');
+                } else if (type === 'J') {
+
+                    output.value = rawVal.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*\n/g, '').replace(/\s+/g, ' ');
+                }
+            } else {
+
+                if (type === 'J') {
+
+
+                    output.value = rawVal.split(';').map(line => line.trim()).join(';\n').split('{').join('{\n\t').split('}').join('\n}\n');
+                } else if (type === 'C') {
+                    output.value = rawVal.split('}').map(rule => rule.trim()).join('}\n\n').split('{').join(' {\n\t').split(';').map(line => line.trim()).join(';\n\t').replace(/\n\t}/g, '\n}');
+                } else if (type === 'A') {
+
+                    output.value = rawVal.replace(/(<[^>]+>)/g, '$1\n').split('\n').map(line => line.trim()).join('\n');
+                }
+            }
+        } catch (err) {
+            output.value = `Error:\n\n${err.message}`;
+        }
+    }
+
+    async function copyContent(id) {
+        const val = document.getElementById(id).value;
+        if(!val) return;
+        await navigator.clipboard.writeText(val);
+        alert('Code copied');
+    }
+
+    function clearAll() {
+        input.value = '';
+        output.value = '';
+        input.focus();
+    }
+</script>
+</body>
+</html>

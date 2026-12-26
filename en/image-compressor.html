@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../ui/utilities.css">
+    <link rel="stylesheet" href="../ui/font.css">
+    <style>
+        /* 隐藏滚动条但保留滚动功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
+        }
+        .gradient-text { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .feature-tag { background: rgba(59, 130, 246, 0.1); color: #2563eb; padding: 4px 12px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; background: #2563eb; border-radius: 50%; cursor: pointer; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+        .pattern-checkerboard { background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%); background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0px; }
+    </style>
+    <link rel="stylesheet" href="../ui/site.css">
+
+    <title>Image Compressor Online - FreeTools</title>
+    <meta name="description" content="Compress images to 20, 50, 100 or 200 KB, or enter a custom limit. Your photos stay in your browser.">
+    <link rel="canonical" href="https://freetools.best/en/image-compressor.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://freetools.best/zh.html">
+    <link rel="alternate" hreflang="en" href="https://freetools.best/en/image-compressor.html">
+    <link rel="alternate" hreflang="x-default" href="https://freetools.best/zh.html">
+    <meta property="og:title" content="Image Compressor Online">
+    <meta property="og:description" content="Compress images to 20, 50, 100 or 200 KB, or enter a custom limit. Your photos stay in your browser.">
+    <meta property="og:url" content="https://freetools.best/en/image-compressor.html">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Image Compressor", "url": "https://freetools.best/en/image-compressor.html", "description": "Compress images to 20, 50, 100 or 200 KB, or enter a custom limit. Your photos stay in your browser.", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body data-page="zh" class="min-h-screen py-12 px-4 relative">
+
+<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="../zh.html">中文</a></div>
+<script defer src="nav.js"></script>
+
+    <div class="max-w-4xl mx-auto pt-8">
+        <header class="text-center mb-12">
+            <h1 class="text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
+                Image Compressor
+            </h1>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                Compress images to 20, 50, 100 or 200 KB, or enter a custom limit. Your photos stay in your browser.
+            </p>
+        </header>
+
+        <main class="bg-white rounded-[2rem] shadow-2xl shadow-blue-100/50 border border-gray-100 overflow-hidden">
+            <section id="dropZone" class="p-16 text-center cursor-pointer hover:bg-blue-50/30 transition-all group">
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" class="hidden">
+                <div class="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform shadow-inner">
+                    <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">Choose image</h2>
+                <p class="text-gray-500 mt-2">or drop a JPG, PNG or WebP here</p>
+            </section>
+
+            <section id="editorArea" class="hidden border-t border-gray-100 p-8 lg:p-12">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                    <div class="space-y-4">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Preview</p>
+                        <div class="rounded-2xl overflow-hidden bg-white border border-gray-200 shadow-inner min-h-[200px] flex items-center justify-center pattern-checkerboard">
+                            <img id="preview" alt="Compressed image preview" class="max-w-full h-auto block">
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Compression settings</p>
+
+                        <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 space-y-6">
+
+                            <div>
+                                <div class="flex justify-between items-center mb-3">
+                                    <span class="text-gray-500 text-xs uppercase font-semibold tracking-wider">Output format</span>
+                                </div>
+                                <div class="flex gap-2 p-1 bg-gray-200/80 rounded-lg w-full" id="formatSelector">
+                                    <button data-format="image/jpeg" class="format-btn active flex-1 py-2 text-sm font-bold rounded-md bg-white shadow-sm text-blue-600 transition-all">JPG (white background)</button>
+                                    <button data-format="image/webp" class="format-btn flex-1 py-2 text-sm font-bold rounded-md text-gray-500 hover:text-gray-700 transition-all">WebP (transparency)</button>
+                                </div>
+                            </div>
+
+                            <label class="block text-sm font-semibold text-gray-700">Maximum size (KB)
+                                <input id="limitKB" type="number" min="1" step="1" placeholder="Leave blank for manual quality" class="mt-2 w-full border rounded-lg p-2">
+                            </label>
+                            <div class="flex flex-wrap gap-2 text-sm text-blue-700" id="presets">
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="20">20</button>
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="50">50</button>
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="100">100</button>
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="200">200</button>
+                                <button class="bg-blue-50 rounded-lg px-2 py-1" value="">Manual</button>
+                            </div>
+                            <p id="resultInfo" role="status" class="text-sm text-gray-600"></p>
+                            <hr class="border-gray-200">
+
+                            <div>
+                                <div class="flex justify-between items-end mb-4">
+                                    <div>
+                                        <span class="text-gray-500 text-xs uppercase font-semibold tracking-wider">Quality</span>
+                                        <div id="qualityVal" class="text-2xl font-bold text-blue-600">80%</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-gray-500 text-xs uppercase font-semibold tracking-wider">Estimated size</span>
+                                        <div id="sizeInfo" class="text-2xl font-bold text-gray-800">0 KB</div>
+                                    </div>
+                                </div>
+                                <input type="range" id="quality" aria-label="Quality" min="1" max="100" value="80" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3 pt-2">
+                            <button id="downloadBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-2xl transition-all transform active:scale-[0.98] shadow-xl shadow-blue-200 flex items-center justify-center gap-2 text-lg">
+                                Download
+                            </button>
+                            <button onclick="location.reload()" class="py-3 text-gray-400 hover:text-gray-600 font-medium transition-colors text-sm">
+                                Compress another image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    <aside class="ad-space" aria-label="Advertisement"></aside>
+
+    <article class="bg-white"><h2>Usage tips</h2><p>Set a size limit in KB to adjust quality automatically. If the file is still too large, the tool reduces pixel dimensions. Choose Manual to keep the original dimensions.</p></article>
+    <section class="related"><h2>Related tools</h2><a href="image-resize.html">Image Resizer</a><a href="image-crop.html">Image Cropper</a><a href="image-convert.html">Image Converter</a></section>
+        <footer class="mt-12 pt-8 text-center text-gray-400 text-sm">
+            <p>&copy; 2026 FreeTools.best</p>
+        </footer>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const editorArea = document.getElementById('editorArea');
+        const qualityInput = document.getElementById('quality');
+        const qualityVal = document.getElementById('qualityVal');
+        const preview = document.getElementById('preview');
+        const sizeInfo = document.getElementById('sizeInfo');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const formatBtns = document.querySelectorAll('.format-btn');
+
+        let originalImage = new Image();
+        let originalFileName = "squeezed_image.jpg";
+        let selectedFormat = "image/jpeg"; // 默认转为 JPG
+
+        formatBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+
+                formatBtns.forEach(b => {
+                    b.classList.remove('bg-white', 'shadow-sm', 'text-blue-600');
+                    b.classList.add('text-gray-500');
+                });
+                e.target.classList.add('bg-white', 'shadow-sm', 'text-blue-600');
+                e.target.classList.remove('text-gray-500');
+
+                selectedFormat = e.target.getAttribute('data-format');
+                compress();
+            });
+        });
+
+        dropZone.onclick = () => fileInput.click();
+        dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('bg-blue-50'); };
+        dropZone.ondragleave = () => dropZone.classList.remove('bg-blue-50');
+        dropZone.ondrop = (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('bg-blue-50');
+            handleFile(e.dataTransfer.files[0]);
+        };
+
+        fileInput.onchange = (e) => handleFile(e.target.files[0]);
+
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            originalFileName = file.name;
+
+            if (file.type === 'image/png') {
+                const webpBtn = document.querySelector('[data-format="image/webp"]');
+                webpBtn.click(); // 自动触发点击事件，同步UI和状态
+            }
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (e) => {
+                originalImage.src = e.target.result;
+                originalImage.onload = () => {
+                    dropZone.classList.add('hidden');
+                    editorArea.classList.remove('hidden');
+                    compress();
+                };
+            };
+        }
+
+        qualityInput.oninput = () => {
+            qualityVal.innerText = `${qualityInput.value}%`;
+            compress();
+        };
+
+        const limitKB = document.getElementById('limitKB');
+        const resultInfo = document.getElementById('resultInfo');
+        let revision = 0;
+        let previewURL;
+        limitKB.oninput = compress;
+        document.getElementById('presets').onclick = event => {
+            if (event.target.tagName !== 'BUTTON') return;
+            limitKB.value = event.target.value;
+            compress();
+        };
+
+        async function compress() {
+            if (!originalImage.naturalWidth) return;
+            const id = ++revision;
+            const format = selectedFormat;
+            const limit = Number(limitKB.value) * 1000;
+            document.querySelectorAll('#presets button').forEach(btn => {
+                btn.setAttribute('aria-pressed', btn.value === limitKB.value);
+            });
+            qualityInput.disabled = !!limit;
+            downloadBtn.disabled = true;
+            sizeInfo.textContent = '?';
+            if (!limitKB.validity.valid) {
+                resultInfo.textContent = 'Enter a positive whole number or leave blank.';
+                return;
+            }
+            resultInfo.textContent = 'Compressing…';
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const encode = q => new Promise(resolve => canvas.toBlob(resolve, format, q / 100));
+            let scale = 1;
+            try {
+                while (id === revision) {
+                    canvas.width = Math.max(1, Math.floor(originalImage.naturalWidth * scale));
+                    canvas.height = Math.max(1, Math.floor(originalImage.naturalHeight * scale));
+                    if (format === 'image/jpeg') {
+                        ctx.fillStyle = 'white';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+                    ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+                    let low = limit ? 40 : Number(qualityInput.value);
+                    let high = limit ? 95 : low;
+                    let best;
+                    while (low <= high) {
+                        const q = Math.floor((low + high) / 2);
+                        const blob = await encode(q);
+                        if (id !== revision) return;
+                        if (!blob || blob.type !== format) throw new Error();
+                        if (!limit || blob.size <= limit) {
+                            best = {blob, q};
+                            low = q + 1;
+                        } else {
+                            high = q - 1;
+                        }
+                    }
+                    if (!best) {
+                        if (Math.max(canvas.width, canvas.height) <= 32) {
+                            resultInfo.textContent = 'Try a larger file size limit.';
+                            return;
+                        }
+                        scale *= 0.75;
+                        continue;
+                    }
+                    if (previewURL) URL.revokeObjectURL(previewURL);
+                    preview.src = previewURL = URL.createObjectURL(best.blob);
+                    qualityInput.value = best.q;
+                    qualityVal.textContent = best.q + '%';
+                    sizeInfo.textContent = (best.blob.size / 1000).toFixed(2) + ' KB';
+                    resultInfo.textContent = (scale < 1 ? 'Resized to ' : 'Original dimensions ') +
+                        canvas.width + ' × ' + canvas.height + ' px · ' + best.blob.size + ' bytes';
+                    downloadBtn.onclick = () => {
+                        const link = document.createElement('a');
+                        link.href = previewURL;
+                        link.download = 'squeezed_' + originalFileName.replace(/\.[^.]+$/, '') +
+                            (format === 'image/jpeg' ? '.jpg' : '.webp');
+                        link.click();
+                    };
+                    downloadBtn.disabled = false;
+                    return;
+                }
+            } catch {
+                if (id === revision) resultInfo.textContent = 'Try JPG or a smaller image.';
+            }
+        }
+    </script>
+
+</body>
+</html>

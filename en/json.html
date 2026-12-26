@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../ui/utilities.css">
+    <link rel="stylesheet" href="../ui/font.css">
+    <script src="../ui/diff.min.js"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
+        }
+        /* 核心：保证底层的高亮层和顶层的输入框文字排版绝对一致 */
+        .sync-text {
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            tab-size: 4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        /* 自定义滚动条 */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+    <link rel="stylesheet" href="../ui/site.css">
+
+    <title>JSON Formatter &amp; Diff Online - FreeTools</title>
+    <meta name="description" content="Paste JSON into either pane to check syntax. Format both documents to make structural changes easier to spot, then compare the highlighted lines.">
+    <link rel="canonical" href="https://freetools.best/en/json.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://freetools.best/json.html">
+    <link rel="alternate" hreflang="en" href="https://freetools.best/en/json.html">
+    <link rel="alternate" hreflang="x-default" href="https://freetools.best/json.html">
+    <meta property="og:title" content="JSON Formatter &amp; Diff Online">
+    <meta property="og:description" content="Paste JSON into either pane to check syntax. Format both documents to make structural changes easier to spot, then compare the highlighted lines.">
+    <meta property="og:url" content="https://freetools.best/en/json.html">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "JSON Formatter & Diff", "url": "https://freetools.best/en/json.html", "description": "Paste JSON into either pane to check syntax. Format both documents to make structural changes easier to spot, then compare the highlighted lines.", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body data-page="json" class="min-h-screen">
+
+<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="../json.html">中文</a></div>
+<script defer src="nav.js"></script>
+
+<div class="max-w-full mx-auto px-4 sm:px-6 pt-2" id="main-wrapper">
+
+    <header class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
+        <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2"> JSON Formatter & Diff
+        </h1>
+        <div class="flex gap-4">
+            <span class="text-xs bg-red-100 text-red-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-red-200">A · Removed</span>
+            <span class="text-xs bg-green-100 text-green-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-green-200">B · Added or changed</span>
+        </div>
+    </header>
+
+    <main class="grid grid-cols-1 xl:grid-cols-2 gap-4 h-[calc(100vh-140px)] min-h-[500px] pb-4">
+
+        <section class="bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
+            <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+                <span class="font-extrabold text-gray-700">JSON A (original)</span>
+                <div class="flex gap-2">
+                    <button onclick="formatJSON('A', false)" class="px-3 py-1 text-sm bg-white border border-gray-300 hover:border-purple-500 hover:text-purple-600 font-semibold rounded transition-colors shadow-sm">Format</button>
+                    <button onclick="formatJSON('A', true)" class="px-3 py-1 text-sm bg-white border border-gray-300 hover:border-purple-500 hover:text-purple-600 font-semibold rounded transition-colors shadow-sm">Minify</button>
+                    <button onclick="clearJSON('A')" class="px-3 py-1 text-sm text-gray-500 hover:text-red-500 font-semibold transition-colors">Clear</button>
+                </div>
+            </div>
+
+            <div class="relative flex-1 bg-white overflow-hidden group">
+                <pre id="diffA" class="sync-text absolute inset-0 w-full h-full p-4 m-0 overflow-hidden text-transparent pointer-events-none z-0"></pre>
+                <textarea id="jsonA" aria-label="JSON A" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="Paste JSON A here…"></textarea>
+            </div>
+
+            <div id="statusA" class="bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-500 border-t border-gray-200">Ready</div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
+            <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+                <span class="font-extrabold text-gray-700">JSON B (new)</span>
+                <div class="flex gap-2">
+                    <button onclick="formatJSON('B', false)" class="px-3 py-1 text-sm bg-white border border-gray-300 hover:border-blue-500 hover:text-blue-600 font-semibold rounded transition-colors shadow-sm">Format</button>
+                    <button onclick="formatJSON('B', true)" class="px-3 py-1 text-sm bg-white border border-gray-300 hover:border-blue-500 hover:text-blue-600 font-semibold rounded transition-colors shadow-sm">Minify</button>
+                    <button onclick="clearJSON('B')" class="px-3 py-1 text-sm text-gray-500 hover:text-red-500 font-semibold transition-colors">Clear</button>
+                </div>
+            </div>
+
+            <div class="relative flex-1 bg-white overflow-hidden group">
+                <pre id="diffB" class="sync-text absolute inset-0 w-full h-full p-4 m-0 overflow-hidden text-transparent pointer-events-none z-0"></pre>
+                <textarea id="jsonB" aria-label="JSON B" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="Paste JSON B here…"></textarea>
+            </div>
+
+            <div id="statusB" class="bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-500 border-t border-gray-200">Ready</div>
+        </section>
+
+    </main>
+    <aside class="ad-space" aria-label="Advertisement"></aside>
+
+    <article class="bg-white"><h2>Usage tips</h2><p>Paste JSON into either pane to check syntax. Format both documents to make structural changes easier to spot, then compare the highlighted lines.</p></article>
+    <section class="related"><h2>Related tools</h2><a href="text_diff.html">Text Diff</a><a href="code-formatter.html">Code Formatter</a><a href="url-encode.html">URL Encoder & Decoder</a></section>
+</div>
+
+<script>
+    const els = {
+        A: {
+            input: document.getElementById('jsonA'),
+            diff: document.getElementById('diffA'),
+            status: document.getElementById('statusA')
+        },
+        B: {
+            input: document.getElementById('jsonB'),
+            diff: document.getElementById('diffB'),
+            status: document.getElementById('statusB')
+        }
+    };
+
+    function escapeHtml(unsafe) {
+        return unsafe
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function updateStatus(panel, isSuccess, msg) {
+        const statusEl = els[panel].status;
+        statusEl.textContent = msg;
+        if (isSuccess === true) {
+            statusEl.className = 'bg-green-50 px-4 py-1.5 text-xs font-bold text-green-600 border-t border-green-200';
+        } else if (isSuccess === false) {
+            statusEl.className = 'bg-red-50 px-4 py-1.5 text-xs font-bold text-red-600 border-t border-red-200';
+        } else {
+            statusEl.className = 'bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-500 border-t border-gray-200';
+        }
+    }
+
+
+    function validateSilent(panel) {
+        const val = els[panel].input.value.trim();
+
+        if (!val) {
+            updateStatus(panel, null, 'Waiting for input…');
+            return;
+        }
+
+        try {
+
+            JSON.parse(val);
+
+            updateStatus(panel, true, 'Valid JSON');
+        } catch (e) {
+
+
+            const errorMsg = e.message;
+
+            const posMatch = errorMsg.match(/at position (\d+)/);
+            let detailedMsg = `Invalid JSON: ${errorMsg}`;
+
+            if (posMatch) {
+                detailedMsg = `Error at position  ${posMatch[1]}): Check punctuation nearby`;
+            }
+
+            updateStatus(panel, false, detailedMsg);
+        }
+    }
+
+    function formatJSON(panel, isMinify) {
+        const rawVal = els[panel].input.value.trim();
+        if (!rawVal) return;
+
+        try {
+            const parsed = JSON.parse(rawVal);
+            const result = isMinify ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 4);
+            els[panel].input.value = result;
+            updateStatus(panel, true, `Valid JSON (${isMinify ? 'minified' : 'formatted'})`);
+            performDiff(); // 格式化后立即触发比对
+        } catch (err) {
+            updateStatus(panel, false, `Parse error: ${err.message}`);
+        }
+    }
+
+    function clearJSON(panel) {
+        els[panel].input.value = '';
+        performDiff(); // Clear后更新比对视图
+        els[panel].input.focus();
+    }
+
+    function performDiff() {
+        const valA = els.A.input.value;
+        const valB = els.B.input.value;
+
+        validateSilent('A');
+        validateSilent('B');
+
+        if (!valA && !valB) {
+            els.A.diff.innerHTML = '';
+            els.B.diff.innerHTML = '';
+            return;
+        }
+
+        const diffs = Diff.diffWordsWithSpace(valA, valB);
+
+        let htmlA = '';
+        let htmlB = '';
+
+        diffs.forEach((part) => {
+            const safeVal = escapeHtml(part.value);
+
+            if (part.added) {
+
+                htmlB += `<span class="bg-green-200/70 rounded-sm">${safeVal}</span>`;
+            } else if (part.removed) {
+
+                htmlA += `<span class="bg-red-200/70 rounded-sm">${safeVal}</span>`;
+            } else {
+
+                htmlA += `<span>${safeVal}</span>`;
+                htmlB += `<span>${safeVal}</span>`;
+            }
+        });
+
+        els.A.diff.innerHTML = htmlA;
+        els.B.diff.innerHTML = htmlB;
+    }
+
+    ['A', 'B'].forEach(panel => {
+        const textarea = els[panel].input;
+        const pre = els[panel].diff;
+
+        textarea.addEventListener('input', performDiff);
+
+        textarea.addEventListener('scroll', function() {
+            pre.scrollTop = this.scrollTop;
+            pre.scrollLeft = this.scrollLeft;
+        });
+
+        textarea.addEventListener('keydown', function(e) {
+            if (e.key == 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 4;
+                performDiff(); // Tab 缩进后也触发比对
+            }
+        });
+    });
+
+    performDiff();
+</script>
+
+</body>
+</html>
