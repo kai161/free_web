@@ -4,139 +4,162 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>FreeTools.best | 隐私优先的极速纯前端工具箱</title>
-    <meta name="description" content="FreeTools 提供一系列纯离线运行的在线工具：图片压缩、JSON比对、密码生成、音感训练、时间戳转换等。所有数据均在本地处理，绝不上传服务器，保护您的隐私安全。">
+    <title>免费在线工具箱｜图片压缩、PDF 合并、JSON 格式化与文本比对 - FreeTools</title>
+    <link rel="canonical" href="https://freetools.best/">
+    <meta name="description" content="FreeTools 提供图片压缩与裁剪、PDF 合并拆分、图片转 PDF、字数统计、JSON 格式化与比对等免费工具。在浏览器本地处理文件和文本，支持搜索和收藏。">
     <meta name="keywords" content="在线工具, 程序员工具, 隐私安全, 图片压缩, JSON格式化, 时间戳转换, 文本比对, 免费工具箱">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
-        body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f8fafc; }
-        .tool-card:hover .icon-box { transform: scale(1.1) rotate(5deg); }
-        .gradient-bg { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); }
-    </style>
+    <link rel="stylesheet" href="ui/utilities.css">
+    <link rel="stylesheet" href="ui/font.css">
+    <link rel="stylesheet" href="ui/site.css">
+    <link rel="icon" href="/favicon.svg">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"FreeTools","alternateName":"FreeTools.best","url":"https://freetools.best/","inLanguage":"zh-CN"}
+    </script>
 </head>
-<body class="min-h-screen">
+<body data-page="index" class="min-h-screen">
 
 <div id="nav-placeholder"></div>
-<script src="nav.js"></script>
+<script defer src="nav.js"></script>
 
-<main class="max-w-6xl mx-auto px-4 py-12">
-    <section class="text-center mb-20">
-        <div class="inline-flex items-center gap-2 mb-6 bg-amber-50 text-amber-600 px-6 py-2 rounded-full text-sm font-bold shadow-sm border border-amber-100">
-            ✨ 100% 纯本地运行 · 保护隐私安全
+<main class="directory">
+    <header class="intro">
+        <div>
+            <h1>在线工具箱</h1>
+            <p>在浏览器里压缩图片、比对文本、整理代码。</p>
+            <label class="find"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                <input type="search" aria-label="搜索工具" placeholder="搜索工具，例如 PDF、时间戳" id="query"><kbd>/</kbd>
+            </label>
         </div>
-        <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 mb-6 tracking-tight">
-            极简、极速、<span class="text-amber-500">极致安全</span>
-        </h1>
-        <p class="text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">
-            FreeTools 是一套为开发者和设计者打造的纯前端工具集。
-            我们承诺：<strong>您的数据永远不会离开您的浏览器。</strong>
-        </p>
-    </section>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
-
-        <a href="zh.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-amber-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-amber-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">🖼️</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">图片压缩</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">批量压缩 JPG/PNG/WebP，平衡画质与体积，支持 WebAssembly 极速处理。</p>
-        </a>
-
-        <a href="password.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-amber-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">🔑</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">强密码生成</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">自定义长度与复杂度，本地生成真随机序列，彻底杜绝云端泄露风险。</p>
-        </a>
-
-        <a href="json.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-amber-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">{ }</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">JSON 格式化 & 比对</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">实时语法校验，双栏差异比对（Diff），支持千万级大文件秒开。</p>
-        </a>
-
-        <a href="text_diff.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-amber-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">📝</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">实时文本比对</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">精准识别文章、合同或代码的修改痕迹，红绿高亮显示差异项。</p>
-        </a>
-
-        <a href="timestamp.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-amber-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-indigo-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">🕒</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">Unix 时间戳</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">10位/13位时间戳实时转换，支持多种编程语言代码片段参考。</p>
-        </a>
-
-        <a href="base64.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-amber-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-pink-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">🖼️</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">图片转 Base64</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">拖拽图片即可获取 DataURI，内置 HTML/CSS 代码模板，前端优化神器。</p>
-        </a>
-
-        <a href="qrcode.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-amber-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">📱</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">二维码生成</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">纯本地生成隐私二维码，支持实时输入更新，无中转无追踪。</p>
-        </a>
-
-        <a href="timer.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-amber-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">⏳</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">全屏倒计时器</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">沉浸式番茄钟与考试计时，支持自定义声音提醒与全屏显示模式。</p>
-        </a>
-
-        <a href="audio.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-amber-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-teal-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">🎵</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">绝对音感训练</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">基于 Web Audio API 的钢琴音色练习，提升音乐感知力与视唱练耳。</p>
-        </a>
-
-        <a href="code-formatter.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-indigo-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-indigo-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">{ }/</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">代码美化 & 压缩</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">支持 HTML/CSS/JS 快速格式化与缩减体积。纯本地混淆逻辑，保障 API Key 和业务代码隐私。</p>
-        </a>
-
-        <a href="pdf-to-image.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-red-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">📄</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">PDF 离线转图片</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">利用浏览器原生引擎将 PDF 页面转换为高清图片。无需上传，是处理机密合同与敏感文档的首选。</p>
-        </a>
-
-        <a href="amount-to-chinese.html" class="tool-card group bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/50 hover:shadow-2xl hover:shadow-red-200/40 transition-all duration-300">
-            <div class="icon-box w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center text-3xl mb-6 transition-transform">📄</div>
-            <h3 class="text-xl font-bold text-gray-900 mb-2">人民币大写转换器</h3>
-            <p class="text-gray-500 text-sm leading-relaxed">规范财务书写，规避金额风险。</p>
-        </a>
-
+        <img src="ui/toolbox.svg" width="420" height="240" alt="">
+    </header>
+    <div class="filter">
+        <div><button aria-pressed="true">全部</button><button aria-pressed="false">图片处理</button><button aria-pressed="false">PDF 文档</button><button aria-pressed="false">文本编辑</button><button aria-pressed="false">开发工具</button><button aria-pressed="false">日常工具</button></div>
+        <select aria-label="工具分类" id="category"><option value="全部">全部分类</option><option value="图片处理">图片处理</option><option value="PDF 文档">PDF 文档</option><option value="文本编辑">文本编辑</option><option value="开发工具">开发工具</option><option value="日常工具">日常工具</option></select>
+        <span role="status" id="total">22 个工具</span>
     </div>
-
-    <article class="bg-white rounded-[3rem] p-12 border border-gray-100 shadow-sm text-gray-600">
-        <h2 class="text-3xl font-extrabold text-gray-900 mb-8 text-center">2026 为什么选择 FreeTools 隐私工具箱？</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <div class="space-y-4">
-                <h3 class="text-xl font-bold text-gray-800">🔒 隐私是我们的底线</h3>
-                <p>大多数在线工具会将您上传的图片、JSON 敏感信息或密码传输到后端服务器。FreeTools 采用<strong>纯前端架构</strong>，所有的计算任务都在您的本地浏览器中完成。这意味着即便断开网络，这些工具依然可以正常工作，您的数据永远不会离开您的设备。</p>
-            </div>
-            <div class="space-y-4">
-                <h3 class="text-xl font-bold text-gray-800">⚡ 极速响应，无需等待</h3>
-                <p>没有排队、没有网络上传带宽的限制。通过利用现代浏览器的 <strong>WebAssembly</strong> 和 <strong>Canvas API</strong>，我们可以直接调用您的硬件资源进行处理。压缩一张图片或校验一段 JSON 只需毫秒级别。</p>
-            </div>
-            <div class="space-y-4">
-                <h3 class="text-xl font-bold text-gray-800">📱 跨平台与免安装</h3>
-                <p>无论是桌面端还是移动端，无需下载庞大的软件安装包。只需输入网址，即可拥有专业级的生产力工具。我们的响应式设计确保了您在手机上也能流畅地进行文本比对或时间戳转换。</p>
-            </div>
-            <div class="space-y-4">
-                <h3 class="text-xl font-bold text-gray-800">🛠️ 持续进化的开发者枢纽</h3>
-                <p>我们深知开发者的痛点。从 JSON 实时校验到 Unix 时间戳转换，每一个工具的设计都经过打磨，旨在缩短您的 Debug 时间，提升工作效率。</p>
-            </div>
+    <div class="catalog">
+        <h2>图片处理</h2>
+        <div class="entry" data-group="图片处理" data-tags="照片 kb jpg png webp">
+            <a href="zh.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 4-6 5 7M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg></span>
+                <span><strong>图片压缩</strong><small>按指定大小压缩 JPG、PNG 和 WebP</small></span>
+            </a>
         </div>
-    </article>
+        <div class="entry" data-group="图片处理" data-tags="照片 resize px 宽度 高度 像素">
+            <a href="image-resize.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M9 15 21 3"/></svg></span>
+                <span><strong>图片尺寸调整</strong><small>按像素修改宽高，支持等比缩放</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="图片处理" data-tags="jpeg 照片 转换器 webp转jpg png转jpg">
+            <a href="image-convert.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4M3 7v4m18 6v-4"/></svg></span>
+                <span><strong>图片格式转换</strong><small>在 JPG、PNG 和 WebP 之间转换</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="图片处理" data-tags="头像 壁纸 crop 剪切">
+            <a href="image-crop.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 2v16h16M2 6h16v16M10 14l11-11"/></svg></span>
+                <span><strong>图片裁剪</strong><small>按比例裁出头像、封面或壁纸</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="图片处理" data-tags="编码 html css">
+            <a href="base64.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg></span>
+                <span><strong>图片转 Base64</strong><small>生成可嵌入 HTML 和 CSS 的编码</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="图片处理" data-tags="照片 合并 jpg转pdf png转pdf 扫描">
+            <a href="image-to-pdf.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h12v14H4zM8 21h12V7M4 14l5-5 3 3 2-2 2 2M8 6h1"/></svg></span>
+                <span><strong>图片转 PDF</strong><small>多张照片按顺序合成一份 PDF</small></span>
+            </a>
+        </div>
+        <h2>PDF 文档</h2>
+        <div class="entry" data-group="PDF 文档" data-tags="拼接 pdf合并 merge 文件">
+            <a href="pdf-merge.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3v4q0 5 8 5t8-5V3M12 12v9m-4-4 4 4 4-4"/></svg></span>
+                <span><strong>PDF 合并</strong><small>调整文件顺序，合成一份 PDF</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="PDF 文档" data-tags="分割 删除页面 split 提取页">
+            <a href="pdf-split.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21v-9Q12 9 4 4M12 12q0-3 8-8M4 10V4h6m4 0h6v6"/></svg></span>
+                <span><strong>PDF 拆分与提取</strong><small>按页码或范围提取指定页面</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="PDF 文档" data-tags="文档 pdf转jpg pdf转png pdf转图片 jpeg 高清 批量 zip">
+            <a href="pdf-to-image.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7zM14 2v6h5M8 17l3-4 2 2 3-3M8 10h1"/></svg></span>
+                <span><strong>PDF 转图片</strong><small>导出 JPG、PNG，支持 ZIP 批量下载</small></span>
+            </a>
+        </div>
+        <h2>文本编辑</h2>
+        <div class="entry" data-group="文本编辑" data-tags="字符统计 论文 word 字节 英语">
+            <a href="word-count.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8V4h12v4M9 4v16m-4 0h8M16 11h5m-5 4h5m-5 4h5"/></svg></span>
+                <span><strong>字数统计</strong><small>统计汉字、英文单词、字符和行数</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="文本编辑" data-tags="名单 列表 批量 重复行 空格 去空行">
+            <a href="remove-duplicates.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h10M3 19h7m4-1 2 2 5-6"/></svg></span>
+                <span><strong>文本去重</strong><small>逐行去重，可忽略大小写和空行</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="文本编辑" data-tags="diff 对比 差异">
+            <a href="text_diff.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H3v18h6M15 3h6v18h-6M12 2v20M6 8h3m-3 4h3m6-4h3m-3 4h3m-3 4h3"/></svg></span>
+                <span><strong>文本比对</strong><small>对照两段文本，标出增删和修改</small></span>
+            </a>
+        </div>
+        <h2>开发工具</h2>
+        <div class="entry" data-group="开发工具" data-tags="diff 校验">
+            <a href="json.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H7q-2 0-2 3v3q0 3-3 3 3 0 3 3v3q0 3 2 3h2M15 3h2q2 0 2 3v3q0 3 3 3-3 0-3 3v3q0 3-2 3h-2"/></svg></span>
+                <span><strong>JSON 格式化与比对</strong><small>校验 JSON 语法，查看两份数据的差异</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="开发工具" data-tags="js 格式化">
+            <a href="code-formatter.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18M8 9h10M8 14h13M3 20h14M3 9v5"/></svg></span>
+                <span><strong>代码美化与压缩</strong><small>整理 HTML、CSS 和 JavaScript</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="开发工具" data-tags="百分号 uri encodeURIComponent 中文 转义">
+            <a href="url-encode.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M9 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></span>
+                <span><strong>URL 编码与解码</strong><small>转换网址参数中的中文和特殊字符</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="开发工具" data-tags="字符串 编码 解码 加密 utf8">
+            <a href="text-base64.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h8m-8 6h6m5-6-2 6m8-6 2 6m-5-7-1 9"/></svg></span>
+                <span><strong>Base64 文本转换</strong><small>对中文和英文文本进行编码与解码</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="开发工具" data-tags="日期 秒 毫秒">
+            <a href="timestamp.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2"/></svg></span>
+                <span><strong>Unix 时间戳转换</strong><small>在时间戳与日期之间双向转换</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="开发工具" data-tags="安全 随机 password">
+            <a href="password.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 14a6 6 0 1 0-4-4L3 17v4h4v-3h3v-2zM16 8h.1"/></svg></span>
+                <span><strong>密码生成器</strong><small>自定长度和字符，生成随机强密码</small></span>
+            </a>
+        </div>
+        <h2>日常工具</h2>
+        <div class="entry" data-group="日常工具" data-tags="qr code 链接">
+            <a href="qrcode.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20h2M21 14v.1"/></svg></span>
+                <span><strong>二维码生成</strong><small>将网址或文字转换为二维码图片</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="日常工具" data-tags="专注 时间 timer">
+            <a href="timer.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6m-3 0v4m6 2 2-2m-8 8 3-4"/></svg></span>
+                <span><strong>全屏倒计时</strong><small>设置计时，支持番茄钟和全屏模式</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="日常工具" data-tags="财务 数字">
+            <a href="amount-to-chinese.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3l7 8 7-8M5 11h14M5 16h14M12 11v10"/></svg></span>
+                <span><strong>人民币大写转换</strong><small>将数字金额转换为中文大写</small></span>
+            </a>
+        </div>
+        <div class="entry" data-group="日常工具" data-tags="音乐 钢琴">
+            <a href="audio.html"><span class="glyph"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17V5l12-3v13M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/></svg></span>
+                <span><strong>绝对音感训练</strong><small>听音辨认音高，练习音符识别</small></span>
+            </a>
+        </div>
+    </div>
+    <div hidden id="empty"><p></p><button>查看全部工具</button></div>
+    <aside class="ad-space" aria-label="广告"></aside>
+    <details><summary>工具如何处理我的数据？</summary><p>图片压缩、文本比对和密码生成等操作都在当前浏览器完成。收藏和最近使用的工具列表保存在此设备的浏览器中。清除网站数据后，这些记录也会删除。</p></details>
+    <details><summary>手机上也能使用吗？</summary><p>可以。在手机上轻触工具名称即可打开。处理大型图片或多页 PDF 时，速度取决于设备的可用内存。</p></details>
 </main>
-
-<footer class="text-center py-12 text-gray-400 text-sm border-t border-gray-100">
-    <p>&copy; 2026 FreeTools.best · 保持简洁 · 保护隐私</p>
-</footer>
-
+<footer>© 2026 FreeTools.best</footer>
 </body>
 </html>

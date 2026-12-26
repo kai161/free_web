@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>在线实时文本比对工具 | 纯本地不传服务器 | Free Tools</title>
+    <link rel="canonical" href="https://freetools.best/text_diff.html">
     <meta name="description" content="专业级在线文本比对与差异检查工具。支持双面板实时高亮比对、原文本保护。纯前端运行，无需上传服务器，绝对保护您的代码与合同隐私。">
     <meta name="keywords" content="文本比对, 在线Diff, 文本差异, 代码比对, 合同查重, text compare, diff tool">
 
@@ -21,8 +22,9 @@
         }
     </script>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsdiff/5.2.0/diff.min.js"></script>
+    <link rel="stylesheet" href="ui/utilities.css">
+    <link rel="stylesheet" href="ui/font.css">
+    <script src="ui/diff.min.js"></script>
 
     <style>
         .no-scrollbar::-webkit-scrollbar {
@@ -33,9 +35,8 @@
             scrollbar-width: none;  /* Firefox */
             -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
         }
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono&display=swap');
 
-        body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f8fafc; overflow: hidden; }
+
 
         /* 核心：保证底层的高亮层和顶层的输入框文字排版绝对一致 */
         .sync-text {
@@ -53,18 +54,18 @@
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
+    <link rel="stylesheet" href="ui/site.css">
 </head>
-<body class="min-h-screen">
+<body data-page="text_diff" class="min-h-screen">
 
 <div id="nav-placeholder"></div>
-<script src="nav.js"></script>
+<script defer src="nav.js"></script>
 
 <div class="max-w-full mx-auto px-4 sm:px-6 pt-2" id="main-wrapper">
 
     <header class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
         <div class="flex items-center gap-4">
-            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
-                <span class="text-2xl">📝</span> 实时文本比对
+            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2"> 实时文本比对
             </h1>
             <button onclick="swapText()" class="px-4 py-1.5 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 hover:text-indigo-800 font-bold rounded-lg transition-colors flex items-center gap-2 shadow-sm text-sm" title="交换两边文本">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
@@ -72,8 +73,8 @@
             </button>
         </div>
         <div class="flex gap-4">
-            <span class="text-xs bg-red-100 text-red-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-red-200">左侧标红：缺失或删除项</span>
-            <span class="text-xs bg-green-100 text-green-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-green-200">右侧标绿：新增或修改项</span>
+            <span class="text-xs bg-red-100 text-red-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-red-200">A 标红：缺失或删除项</span>
+            <span class="text-xs bg-green-100 text-green-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-green-200">B 标绿：新增或修改项</span>
         </div>
     </header>
 
@@ -81,13 +82,13 @@
 
         <section class="bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
             <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-                <span class="font-extrabold text-gray-700">📄 文本 A (原版本)</span>
+                <span class="font-extrabold text-gray-700">文本 A (原版本)</span>
                 <button onclick="clearText('A')" class="px-3 py-1 text-sm text-gray-500 hover:bg-red-50 hover:text-red-600 font-semibold rounded transition-colors">清空</button>
             </div>
 
             <div class="relative flex-1 bg-white overflow-hidden group">
                 <pre id="diffA" class="sync-text absolute inset-0 w-full h-full p-4 m-0 overflow-hidden text-transparent pointer-events-none z-0"></pre>
-                <textarea id="textA" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="在此输入或粘贴原始文本..."></textarea>
+                <textarea id="textA" aria-label="文本 A" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="在此输入或粘贴原始文本..."></textarea>
             </div>
 
             <div class="bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-400 border-t border-gray-200 flex justify-between">
@@ -97,13 +98,13 @@
 
         <section class="bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
             <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
-                <span class="font-extrabold text-gray-700">📄 文本 B (新版本)</span>
+                <span class="font-extrabold text-gray-700">文本 B (新版本)</span>
                 <button onclick="clearText('B')" class="px-3 py-1 text-sm text-gray-500 hover:bg-red-50 hover:text-red-600 font-semibold rounded transition-colors">清空</button>
             </div>
 
             <div class="relative flex-1 bg-white overflow-hidden group">
                 <pre id="diffB" class="sync-text absolute inset-0 w-full h-full p-4 m-0 overflow-hidden text-transparent pointer-events-none z-0"></pre>
-                <textarea id="textB" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="在此输入或粘贴修改后的文本..."></textarea>
+                <textarea id="textB" aria-label="文本 B" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="在此输入或粘贴修改后的文本..."></textarea>
             </div>
 
             <div class="bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-400 border-t border-gray-200 flex justify-between">
@@ -111,6 +112,7 @@
             </div>
         </section>
     </main>
+    <aside class="ad-space" aria-label="广告"></aside>
 
     <article class="max-w-4xl mx-auto mt-16 p-8 bg-white rounded-[2rem] border border-gray-100 shadow-sm text-gray-600 leading-relaxed">
         <h2 class="text-2xl font-bold text-gray-900 mb-6">2026 高效校对：文本差异比对的妙用</h2>
@@ -122,6 +124,7 @@
             <p>合同和代码通常属于商业机密。使用云端比对工具意味着您的文本被上传到了别人的服务器。我们的 <strong>Text Diff</strong> 工具完全在本地浏览器运行，断网亦可使用，确保您的敏感信息永不外泄。</p>
         </div>
     </article>
+    <section class="related"><h2>相关工具</h2><a href="word-count.html">字数统计</a><a href="remove-duplicates.html">文本去重</a><a href="json.html">实时 JSON 比对引擎</a></section>
 </div>
 
 <script>

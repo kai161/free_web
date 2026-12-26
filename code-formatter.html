@@ -4,21 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>纯本地代码美化与压缩工具 | HTML/CSS/JS | Free Tools</title>
+    <link rel="canonical" href="https://freetools.best/code-formatter.html">
     <meta name="description" content="程序员必备工具。纯离线运行的代码美化（Format）与混淆压缩（Minify）工具，支持HTML、CSS、JavaScript。拒绝数据上传，保障代码隐私。">
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="ui/utilities.css">
+    <link rel="stylesheet" href="ui/font.css">
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fira+Code&display=swap');
-        body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f8fafc; }
+
         .code-font { font-family: 'Fira Code', monospace; tab-size: 2; }
     </style>
+    <link rel="stylesheet" href="ui/site.css">
+    <link rel="icon" href="/favicon.svg">
 </head>
-<body class="min-h-screen">
+<body data-page="code-formatter" class="min-h-screen">
 
 <div id="nav-placeholder"></div>
-<script src="nav.js"></script>
+<script defer src="nav.js"></script>
 
 <div class="max-w-6xl mx-auto px-4 pt-8 pb-12">
     <header class="text-center mb-10">
@@ -32,7 +35,7 @@
                 <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">在这里粘贴您的原始代码</label>
                 <button onclick="clearAll()" class="text-xs text-red-500 font-bold hover:underline">清空</button>
             </div>
-            <textarea id="codeInput" class="code-font flex-1 w-full p-4 bg-gray-50 border border-gray-100 rounded-xl outline-none resize-none custom-scrollbar" spellcheck="false" placeholder="粘贴 HTML、CSS 或 JS 代码..."></textarea>
+            <textarea id="codeInput" aria-label="原始代码" class="code-font flex-1 w-full p-4 bg-gray-50 border border-gray-100 rounded-xl outline-none resize-none custom-scrollbar" spellcheck="false" placeholder="粘贴 HTML、CSS 或 JS 代码..."></textarea>
             <div class="mt-6 flex flex-wrap gap-3 justify-center">
                 <button onclick="processCode('A', false)" class="px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors shadow-sm">HTML 美化</button>
                 <button onclick="processCode('C', false)" class="px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-colors shadow-sm">CSS 美化</button>
@@ -43,9 +46,9 @@
         <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-xl shadow-gray-200/50 flex flex-col h-[60vh]">
             <div class="flex justify-between items-center mb-4">
                 <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">处理后的代码</label>
-                <button onclick="copyContent('codeOutput')" class="text-xs text-indigo-600 font-bold hover:underline">📋 复制</button>
+                <button onclick="copyContent('codeOutput')" class="text-xs text-indigo-600 font-bold hover:underline">复制</button>
             </div>
-            <textarea id="codeOutput" class="code-font flex-1 w-full p-4 bg-gray-900 text-green-400 border border-gray-800 rounded-xl outline-none resize-none custom-scrollbar" readonly spellcheck="false" placeholder="格式化或压缩后的代码将显示在此处..."></textarea>
+            <textarea id="codeOutput" aria-label="处理后的代码" class="code-font flex-1 w-full p-4 bg-gray-900 text-green-400 border border-gray-800 rounded-xl outline-none resize-none custom-scrollbar" readonly spellcheck="false" placeholder="格式化或压缩后的代码将显示在此处..."></textarea>
             <div class="mt-6 flex flex-wrap gap-3 justify-center">
                 <button onclick="processCode('A', true)" class="px-5 py-2.5 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold rounded-lg transition-colors">HTML 压缩</button>
                 <button onclick="processCode('C', true)" class="px-5 py-2.5 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200 font-semibold rounded-lg transition-colors">CSS 压缩</button>
@@ -53,6 +56,7 @@
             </div>
         </div>
     </main>
+    <aside class="ad-space" aria-label="广告"></aside>
     <article class="max-w-4xl mx-auto mt-16 p-8 bg-white rounded-[2rem] border border-gray-100 shadow-sm text-gray-600 leading-relaxed">
         <h2 class="text-2xl font-bold text-gray-900 mb-6">2026 为什么开发者需要本地代码处理工具？</h2>
         <div class="space-y-4">
@@ -63,6 +67,7 @@
             <p>虽然压缩可以起到一定的保护作用，但对于核心业务逻辑，建议配合专业的混淆加密方案。本工具提供的压缩功能主要侧重于极致的性能优化（Payload Reduction），是前端性能优化流程中不可或缺的一环。</p>
         </div>
     </article>
+    <section class="related"><h2>相关工具</h2><a href="json.html">实时 JSON 比对引擎</a><a href="url-encode.html">URL 编码与解码</a><a href="text-base64.html">Base64 文本转换</a></section>
 </div>
 
 <script>
@@ -80,7 +85,7 @@
                 // --- 压缩逻辑 ---
                 if (type === 'A') {
                     // 移除 HTML 注释、多余空格
-                    output.value = rawVal.replace(//g, '').replace(/\s+/g, ' ');
+                    output.value = rawVal.replace(/\x3c!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ');
                 } else if (type === 'C') {
                     // 移除 CSS 注释、多余空格和换行
                     output.value = rawVal.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s?\{\s?/g, '{').replace(/\s?\}\s?/g, '}').replace(/\s?;\s?/g, ';');

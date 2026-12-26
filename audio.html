@@ -5,10 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>绝对音感训练器 | Web Audio 原生发音 | Free Tools</title>
+    <link rel="canonical" href="https://freetools.best/audio.html">
     <meta name="description" content="使用纯浏览器 Web Audio API 实时生成无损音频，无需下载任何音频文件。随时随地训练您的绝对音感和听音辨音能力。">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="ui/utilities.css">
+    <link rel="stylesheet" href="ui/font.css">
     <style>
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -18,8 +20,7 @@
             scrollbar-width: none;  /* Firefox */
             -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
         }
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
-        body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f8fafc; }
+
         .gradient-text { background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
         /* 钢琴按键的特殊交互动画 */
@@ -30,17 +31,15 @@
         .key-white { background: #ffffff; color: #1f2937; border: 2px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 8px 0 #d1d5db; }
         .key-black { background: #1f2937; color: #f9fafb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 8px 0 #111827; z-index: 10; }
     </style>
+    <link rel="stylesheet" href="ui/site.css">
 </head>
-<body class="min-h-screen py-12 px-4">
+<body data-page="audio" class="min-h-screen py-12 px-4">
 
 <div id="nav-placeholder"></div>
-<script src="nav.js"></script>
+<script defer src="nav.js"></script>
 
 <div class="max-w-3xl mx-auto">
     <header class="text-center mb-10">
-        <div class="inline-flex items-center gap-2 mb-4 bg-indigo-50 text-indigo-600 px-4 py-1.5 rounded-full text-sm font-semibold">
-            🛡️ 无需下载音频 · 函数实时合成声音
-        </div>
         <h1 class="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">
             绝对音感训练器
         </h1>
@@ -72,7 +71,7 @@
                 播放新音符
             </button>
             <button id="btnReplay" class="py-4 px-8 bg-white border-2 border-gray-200 hover:border-indigo-600 text-gray-700 hover:text-indigo-600 font-bold rounded-xl transition-colors text-lg disabled:opacity-50 disabled:cursor-not-allowed" disabled>
-                🔁 再听一遍
+                再听一遍
             </button>
         </div>
 
@@ -103,6 +102,7 @@
             </div>
         </div>
     </main>
+    <aside class="ad-space" aria-label="广告"></aside>
     <article class="max-w-4xl mx-auto mt-16 p-8 bg-white rounded-[2rem] border border-gray-100 shadow-sm text-gray-600 leading-relaxed">
         <h2 class="text-2xl font-bold text-gray-900 mb-6">2026 如何通过科学训练获得绝对音感？</h2>
         <div class="space-y-4">
@@ -113,6 +113,7 @@
             <p>无论是作曲、扒谱还是声乐练习，出众的音感都能让您事半功倍。本工具无需下载大型插件，基于 Web Audio API 还原纯正音准，是您免费的在线音乐教师。</p>
         </div>
     </article>
+    <section class="related"><h2>相关工具</h2><a href="timer.html">在线全屏倒计时器</a></section>
 </div>
 
 <script>

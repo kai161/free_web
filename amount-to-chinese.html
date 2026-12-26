@@ -4,20 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>人民币大写转换器 | 财务金额规范转换 | FreeTools</title>
+    <link rel="canonical" href="https://freetools.best/amount-to-chinese.html">
     <meta name="description" content="专业的财务金额大写转换工具。支持数字实时转中文大写（壹贰叁肆），符合会计书写规范。100% 本地运行，保护企业财务隐私。">
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="ui/utilities.css">
+    <link rel="stylesheet" href="ui/font.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Zhi+Mang+Xing&display=swap');
-        body { font-family: 'Inter', -apple-system, sans-serif; background-color: #f8fafc; }
+
         .font-kai { font-family: 'Zhi+Mang+Xing', serif; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
     </style>
+    <link rel="stylesheet" href="ui/site.css">
+    <link rel="icon" href="/favicon.svg">
 </head>
-<body class="min-h-screen pb-12">
+<body data-page="amount-to-chinese" class="min-h-screen pb-12">
 
 <div id="nav-placeholder"></div>
-<script src="nav.js"></script>
+<script defer src="nav.js"></script>
 
 <div class="max-w-4xl mx-auto px-4 pt-8">
     <header class="text-center mb-10">
@@ -30,7 +33,7 @@
             <div class="space-y-8">
                 <div class="relative">
                     <label class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 block">输入阿拉伯数字金额 (¥)</label>
-                    <input type="text" id="numInput"
+                    <input type="text" id="numInput" aria-label="数字金额"
                            class="w-full text-4xl font-bold text-amber-600 bg-transparent border-b-2 border-gray-100 focus:border-amber-400 outline-none pb-4 transition-colors placeholder:text-gray-200"
                            placeholder="0.00" autocomplete="off">
                     <div id="formattedHint" class="absolute right-0 bottom-6 text-sm text-gray-400 font-mono italic"></div>
@@ -42,7 +45,7 @@
                         零元整
                     </div>
                     <button onclick="copyResult()" class="mt-6 flex items-center gap-2 px-6 py-2.5 bg-white text-amber-600 border border-amber-200 rounded-xl font-bold hover:bg-amber-600 hover:text-white transition-all active:scale-95 shadow-sm">
-                        📋 复制结果
+                        复制结果
                     </button>
                 </div>
             </div>
@@ -70,7 +73,7 @@
             </div>
             <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center justify-center">
                 <div class="text-center">
-                    <div class="text-3xl mb-1">🏦</div>
+                    <div class="text-3xl mb-1"></div>
                     <p class="text-xs text-gray-400 font-bold">符合中国人民银行<br>支付结算规范</p>
                 </div>
             </div>
@@ -90,7 +93,9 @@
                 <p>FreeTools 承诺：本工具的所有转换逻辑均在您的浏览器本地完成。您的流水金额、报销额度<strong>绝不会上传至任何服务器</strong>，是企业财务人员处理机密数据的理想选择。</p>
             </div>
         </article>
+    <section class="related"><h2>相关工具</h2><a href="word-count.html">字数统计</a><a href="remove-duplicates.html">文本去重</a></section>
     </main>
+    <aside class="ad-space" aria-label="广告"></aside>
 </div>
 
 <script>

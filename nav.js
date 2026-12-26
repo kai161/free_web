@@ -1,105 +1,147 @@
-// nav.js
-// nav.js 补充代码：动态加载 Vercel Insights 脚本
-(function() {
-    // 1. 初始化 va 函数
+(() => {
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-
-    // 2. 动态创建并插入外部 JS 文件
-    const script = document.createElement('script');
-    script.src = '/_vercel/insights/script.js';
-    script.defer = true;
-    document.head.appendChild(script);
-})();
-
-document.addEventListener("DOMContentLoaded", function() {
-    // 1. 定义公共导航栏的 HTML 结构 (注意这里用反引号 ` 括起来)
-    const navHTML = `
-<nav class="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm mb-8">
-    <div class="max-w-6xl mx-auto px-4">
-        <div class="flex items-center h-16">
-            
-            <div class="flex-shrink-0 flex items-center mr-4">
-                <a href="index.html" class="flex items-center gap-1 hover:opacity-80 transition-opacity">
-                    <span class="text-xl">🧰</span>
-                    <span class="font-extrabold text-gray-900 text-base sm:text-lg tracking-tighter uppercase">FreeTools</span>
-                </a>
-            </div>
-
-            <div class="relative flex-1 h-full flex items-center overflow-hidden">
-                <div class="flex flex-nowrap items-center overflow-x-auto overscroll-x-contain touch-pan-x no-scrollbar gap-1 py-2 w-full" id="nav-links">
-                    <a href="index.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap"> 首页</a>
-                    <a href="zh.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">🖼️ 压缩</a>
-                    <a href="password.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">🔑 密码</a>
-                    <a href="json.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">{ } JSON格式化&比对</a>
-                    <a href="qrcode.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">📱 二维码</a>
-                    <a href="audio.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">🎵 音感</a>
-                    <a href="timer.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">⏳ 倒计时</a>
-                    <a href="text_diff.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">📝 文本比对</a>
-                    <a href="timestamp.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">🕒 时间戳</a>
-                    <a href="base64.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">🖼️ Base64</a>
-                    <a href="code-formatter.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">{ } 代码处理</a>
-                    <a href="pdf-to-image.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">📄 PDF转图片</a>
-                    <a href="amount-to-chinese.html" class="nav-item px-3 py-1.5 text-sm font-semibold rounded-lg text-gray-600 hover:bg-gray-100 whitespace-nowrap">💰 人民币大写转换器</a>
-                </div>
-                
-                <div class="absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-white to-transparent pointer-events-none"></div>
-            </div>
-
-        </div>
-    </div>
-</nav>
-`;
-
-    // 2. 将导航栏注入到页面的 <div id="nav-placeholder"></div> 中
-    const placeholder = document.getElementById('nav-placeholder');
-    if (placeholder) {
-        placeholder.innerHTML = navHTML;
+    const analytics = document.createElement('script');
+    analytics.src = '/_vercel/insights/script.js';
+    analytics.defer = true;
+    if (location.protocol === 'https:' && !['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+        document.head.appendChild(analytics);
     }
 
-    // 3. 智能高亮当前页面
-    // 获取当前网页的路径名，比如 "/password.html"
-    let currentPath = window.location.pathname;
-    // 处理根目录默认访问的情况
-    if (currentPath === '/' || currentPath === '/index.html') {
-        currentPath = '/zh.html'; // 根据你的主打语言跳转
-    }
+    const page = document.body.dataset.page;
+    const home = page === 'index';
+    const svg = path => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + path + '"/></svg>';
+    const star = svg('M12 2.8l2.9 6 6.7.9-4.8 4.7 1.1 6.6-5.9-3.1L6.1 21l1.1-6.6-4.8-4.7 6.7-.9z');
+    const historyIcon = svg('M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2');
+    const box = svg('M8 8V4h8v4M2 9q0-1 1-1h18q1 0 1 1v10q0 1-1 1H3q-1 0-1-1zM2 13h20M11 12h2v3h-2z');
+    const nav = document.getElementById('nav-placeholder');
+    nav.innerHTML = `<nav aria-label="主导航">
+        <a class="brand" href="index.html"><span>${box}</span>FreeTools</a>
+        <a href="index.html" data-view="all">工具目录</a>
+        <a href="index.html#saved" data-view="saved">${star}我的收藏</a>
+        <a href="index.html#recent" data-view="recent">${historyIcon}最近使用</a>
+        <span class="privacy">${svg('M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6')}本地处理</span>
+    </nav>`;
 
-    // 遍历所有导航链接，如果链接的 href 包含当前路径，则应用高亮样式
-    const navItems = document.querySelectorAll('.nav-item');
-    navItems.forEach(item => {
-        const itemHref = item.getAttribute('href');
-        // 匹配逻辑：如果当前路径以该链接结尾 (忽略前缀的 /)
-        if (currentPath.endsWith(itemHref)) {
-            // 移除默认未选中样式
-            item.classList.remove('font-semibold', 'text-gray-600', 'hover:bg-gray-50');
-            // 添加高亮选中样式
-            item.classList.add('font-bold', 'text-gray-900', 'bg-gray-100', 'hover:bg-gray-200');
+    const read = key => {
+        try {
+            const data = JSON.parse(localStorage.getItem('ft.' + key));
+            if (Array.isArray(data)) return data.filter(x => typeof x === 'string');
+        } catch {}
+        return [];
+    };
+    const save = (key, items) => {
+        try { localStorage.setItem('ft.' + key, JSON.stringify(items)); }
+        catch { /* Storage may be unavailable in private browsing. */ }
+    };
+    const saved = new Set(read('saved'));
+    let recent = read('recent');
+    function bookmark(id, title) {
+        const btn = document.createElement('button');
+        btn.className = 'bookmark';
+        btn.innerHTML = star;
+        const update = () => {
+            btn.setAttribute('aria-pressed', saved.has(id));
+            btn.title = (saved.has(id) ? '取消收藏' : '收藏') + title;
+            btn.setAttribute('aria-label', btn.title);
+        };
+        update();
+        btn.onclick = () => {
+            if (saved.has(id)) saved.delete(id);
+            else saved.add(id);
+            save('saved', [...saved]);
+            update();
+            if (home) render();
+        };
+        return btn;
+    }
+    if (!home) {
+        save('recent', [page, ...recent.filter(x => x !== page)].slice(0, 22));
+        const title = document.querySelector('h1');
+        title.append(bookmark(page, title.textContent.trim()));
+        const zone = document.getElementById('dropZone');
+        if (zone && zone.tagName !== 'BUTTON') {
+            zone.tabIndex = 0;
+            zone.setAttribute('role', 'button');
+            zone.onkeydown = e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    zone.click();
+                }
+            };
+        }
+        return;
+    }
+    const query = document.getElementById('query');
+    const filters = [...document.querySelectorAll('.filter button')];
+    const empty = document.getElementById('empty');
+    const entries = [...document.querySelectorAll('.entry')];
+    entries.forEach(entry => {
+        entry.id = entry.querySelector('a').getAttribute('href').split('.')[0];
+        entry.append(bookmark(entry.id, entry.querySelector('strong').textContent));
+    });
+    const category = document.getElementById('category');
+    const catalog = document.querySelector('.catalog');
+    const original = [...catalog.children];
+    const headings = [...catalog.querySelectorAll('h2')];
+    let group = filters[0];
+    category.onchange = () => { group = filters[category.selectedIndex]; render(); };
+    function render() {
+        const view = ['#saved', '#recent'].includes(location.hash) ? location.hash.slice(1) : 'all';
+        nav.querySelectorAll('[data-view]').forEach(a => {
+            if (a.dataset.view === view) a.setAttribute('aria-current', 'page');
+            else a.removeAttribute('aria-current');
+        });
+        filters.forEach(btn => btn.setAttribute('aria-pressed', group === btn));
+        category.selectedIndex = filters.indexOf(group);
+        let count = 0;
+        const search = query.value.trim().toLowerCase();
+        entries.forEach(entry => {
+            const inView = view === 'saved' ? saved.has(entry.id) : view === 'recent' ? recent.includes(entry.id) : true;
+            entry.hidden = !inView || (group !== filters[0] && entry.dataset.group !== group.textContent)
+                || !(entry.textContent + entry.dataset.group + entry.dataset.tags + entry.id).toLowerCase().includes(search);
+            if (!entry.hidden) count++;
+        });
+        const grouped = view === 'all' && !search && group === filters[0];
+        headings.forEach(h => { h.hidden = !grouped; });
+        if (catalog.dataset.view !== view) {
+            if (view === 'recent') {
+                catalog.append(...[...entries].sort((a,b) => recent.indexOf(a.id) - recent.indexOf(b.id)));
+            } else {
+                catalog.append(...original);
+            }
+            catalog.dataset.view = view;
+        }
+        document.getElementById('total').textContent = count + ' 个工具';
+        empty.hidden = count !== 0;
+        empty.querySelector('p').textContent = search || group !== filters[0] ? '没有匹配的工具，请换个关键词或分类。'
+            : view === 'saved' ? '还没有收藏。点击工具旁的星标，就能在这里找到它。' : '打开过的工具会显示在这里。';
+    }
+    function reset() {
+        query.value = '';
+        group = filters[0];
+        render();
+    }
+    empty.querySelector('button').onclick = () => { location.hash = ''; reset(); query.focus(); };
+    filters.forEach(btn => btn.onclick = () => { group = btn; render(); });
+    query.oninput = render;
+    query.onkeydown = e => {
+        if (e.key === 'Enter' && !e.isComposing) document.querySelector('.entry:not([hidden]) a')?.click();
+    };
+    document.addEventListener('keydown', e => {
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && e.target !== query) {
+            e.preventDefault();
+            query.focus();
         }
     });
-
-    // 在 nav.js 逻辑中加入分享功能
-    function shareSite() {
-        if (navigator.share) {
-            navigator.share({
-                title: 'FreeTools.best - 隐私优先的极速工具箱',
-                text: '发现一个超好用的纯前端工具站，100%本地处理，保护隐私！',
-                url: window.location.href,
-            });
-        } else {
-            // 退而求其次：复制链接
-            navigator.clipboard.writeText(window.location.href);
-            alert('链接已复制到剪贴板，快发给小伙伴吧！');
-        }
-    }
-
-    // 在 nav.js 注入 HTML 后执行
-    setTimeout(() => {
-        const container = document.getElementById('nav-links');
-        const activeItem = container.querySelector('.bg-gray-100'); // 获取当前高亮的按钮
-        if (activeItem) {
-            // 将高亮项滚动到视野中心
-            const offset = activeItem.offsetLeft - (container.offsetWidth / 2) + (activeItem.offsetWidth / 2);
-            container.scrollTo({ left: offset, behavior: 'smooth' });
-        }
-    }, 100);
-});
+    window.addEventListener('hashchange', reset);
+    window.addEventListener('pageshow', e => {
+        if (!e.persisted) return;
+        recent = read('recent');
+        saved.clear();
+        read('saved').forEach(id => saved.add(id));
+        entries.forEach(entry => entry.querySelector('button').replaceWith(
+            bookmark(entry.id, entry.querySelector('strong').textContent)));
+        render();
+    });
+    render();
+})();
