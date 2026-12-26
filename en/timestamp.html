@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../ui/utilities.css">
+    <link rel="stylesheet" href="../ui/font.css">
+    <style>
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
+        }
+    </style>
+    <link rel="stylesheet" href="../ui/site.css">
+    <link rel="icon" href="/favicon.svg">
+
+    <title>Unix Timestamp Converter Online - FreeTools</title>
+    <meta name="description" content="Use a ten-digit Unix timestamp in seconds or a thirteen-digit value in milliseconds. The date field uses your device’s local time zone.">
+    <link rel="canonical" href="https://freetools.best/en/timestamp.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://freetools.best/timestamp.html">
+    <link rel="alternate" hreflang="en" href="https://freetools.best/en/timestamp.html">
+    <link rel="alternate" hreflang="x-default" href="https://freetools.best/timestamp.html">
+    <meta property="og:title" content="Unix Timestamp Converter Online">
+    <meta property="og:description" content="Use a ten-digit Unix timestamp in seconds or a thirteen-digit value in milliseconds. The date field uses your device’s local time zone.">
+    <meta property="og:url" content="https://freetools.best/en/timestamp.html">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Unix Timestamp Converter", "url": "https://freetools.best/en/timestamp.html", "description": "Use a ten-digit Unix timestamp in seconds or a thirteen-digit value in milliseconds. The date field uses your device’s local time zone.", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body data-page="timestamp" class="min-h-screen pb-12">
+
+<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="../timestamp.html">中文</a></div>
+<script defer src="nav.js"></script>
+
+<div class="max-w-4xl mx-auto px-4 pt-8">
+    <header class="text-center mb-10">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Unix Timestamp Converter</h1>
+        <p class="text-gray-500">Local time: <span id="curClock" class="mono font-bold text-blue-600">Loading…</span></p>
+    </header>
+
+    <main class="space-y-6">
+        <div class="bg-white rounded-[2rem] shadow-xl border border-gray-100 p-8">
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-6 items-center">
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Unix time (seconds or milliseconds)</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="tsInput" aria-label="Timestamp" class="flex-1 p-4 bg-gray-50 border border-gray-200 rounded-xl mono focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Example: 1716200000">
+                        <button onclick="useCurrentTs()" class="px-4 py-2 bg-blue-50 text-blue-600 font-bold rounded-xl hover:bg-blue-100 transition-colors text-sm">Now</button>
+                    </div>
+                </div>
+
+                <div class="flex justify-center text-gray-300">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest">Local date (YYYY-MM-DD HH:mm:ss)</label>
+                    <input type="text" id="dateInput" aria-label="Date and time" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl mono focus:ring-2 focus:ring-blue-500 outline-none" placeholder="2024-05-20 18:00:00">
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-50 flex flex-wrap gap-4 justify-center">
+                <button id="btnTsToDate" class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-lg shadow-blue-100 active:scale-95 transition-all">To date</button>
+                <button id="btnDateToTs" class="px-8 py-3 bg-gray-800 text-white font-bold rounded-xl shadow-lg shadow-gray-200 active:scale-95 transition-all">To timestamp</button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[2rem] p-8 border border-gray-100 shadow-sm overflow-x-auto">
+            <h2 class="text-xl font-bold mb-6">Get the current timestamp in code</h2>
+            <table class="w-full text-left text-sm">
+                <thead><tr class="text-gray-400 border-b border-gray-100"><th class="pb-3">Language</th><th class="pb-3">Example</th></tr></thead>
+                <tbody class="mono text-gray-600">
+                <tr class="border-b border-gray-50"><td class="py-4 font-bold text-gray-800">JavaScript</td><td class="py-4">Math.round(Date.now() / 1000)</td></tr>
+                <tr class="border-b border-gray-50"><td class="py-4 font-bold text-gray-800">Python</td><td class="py-4">import time; int(time.time())</td></tr>
+                <tr class="border-b border-gray-50"><td class="py-4 font-bold text-gray-800">PHP</td><td class="py-4">time()</td></tr>
+                <tr class="border-b border-gray-50"><td class="py-4 font-bold text-gray-800">Java</td><td class="py-4">System.currentTimeMillis() / 1000</td></tr>
+                <tr><td class="py-4 font-bold text-gray-800">Go</td><td class="py-4">time.Now().Unix()</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+    <aside class="ad-space" aria-label="Advertisement"></aside>
+
+    <article class="bg-white"><h2>Usage tips</h2><p>Use a ten-digit Unix timestamp in seconds or a thirteen-digit value in milliseconds. The date field uses your device’s local time zone.</p></article>
+    <section class="related"><h2>Related tools</h2><a href="timer.html">Countdown Timer</a><a href="code-formatter.html">Code Formatter</a></section>
+</div>
+
+<script>
+    const tsInput = document.getElementById('tsInput');
+    const dateInput = document.getElementById('dateInput');
+    const curClock = document.getElementById('curClock');
+
+    setInterval(() => {
+        const now = new Date();
+        curClock.textContent = `${Math.round(now.getTime()/1000)} | ${now.toLocaleString()}`;
+    }, 1000);
+
+    function useCurrentTs() {
+        tsInput.value = Math.round(Date.now() / 1000);
+        tsToDate();
+    }
+
+    function tsToDate() {
+        let val = parseInt(tsInput.value);
+        if (!val) return;
+
+        if (val.toString().length === 10) val *= 1000;
+        const d = new Date(val);
+        dateInput.value = d.getFullYear() + '-' +
+            String(d.getMonth()+1).padStart(2,'0') + '-' +
+            String(d.getDate()).padStart(2,'0') + ' ' +
+            String(d.getHours()).padStart(2,'0') + ':' +
+            String(d.getMinutes()).padStart(2,'0') + ':' +
+            String(d.getSeconds()).padStart(2,'0');
+    }
+
+    function dateToTs() {
+        const val = dateInput.value;
+        if (!val) return;
+        const d = new Date(val.replace(/-/g, '/'));
+        tsInput.value = Math.round(d.getTime() / 1000);
+    }
+
+    document.getElementById('btnTsToDate').addEventListener('click', tsToDate);
+    document.getElementById('btnDateToTs').addEventListener('click', dateToTs);
+
+    useCurrentTs();
+</script>
+</body>
+</html>

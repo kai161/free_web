@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../ui/utilities.css">
+    <link rel="stylesheet" href="../ui/font.css">
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
+        }
+        .mono { font-family: 'Fira Code', monospace; }
+    </style>
+    <link rel="stylesheet" href="../ui/site.css">
+    <link rel="icon" href="/favicon.svg">
+
+    <title>Image to Base64 Online - FreeTools</title>
+    <meta name="description" content="Select an image and copy its data URL or the corresponding HTML or CSS snippet. Small icons are a good fit because encoding increases the data size.">
+    <link rel="canonical" href="https://freetools.best/en/base64.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://freetools.best/base64.html">
+    <link rel="alternate" hreflang="en" href="https://freetools.best/en/base64.html">
+    <link rel="alternate" hreflang="x-default" href="https://freetools.best/base64.html">
+    <meta property="og:title" content="Image to Base64 Online">
+    <meta property="og:description" content="Select an image and copy its data URL or the corresponding HTML or CSS snippet. Small icons are a good fit because encoding increases the data size.">
+    <meta property="og:url" content="https://freetools.best/en/base64.html">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Image to Base64", "url": "https://freetools.best/en/base64.html", "description": "Select an image and copy its data URL or the corresponding HTML or CSS snippet. Small icons are a good fit because encoding increases the data size.", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body data-page="base64" class="min-h-screen pb-12">
+
+<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="../base64.html">中文</a></div>
+<script defer src="nav.js"></script>
+
+<div class="max-w-5xl mx-auto px-4 pt-8">
+    <header class="text-center mb-10">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">Image to Base64</h1>
+        <p class="text-gray-500">Embed small images in HTML and CSS with a data URL.</p>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="space-y-6">
+            <div id="dropZone" class="h-64 border-4 border-dashed border-gray-200 rounded-[2rem] bg-white hover:border-emerald-500 transition-all flex flex-col items-center justify-center cursor-pointer group">
+                <svg class="w-16 h-16 text-gray-300 group-hover:text-emerald-500 mb-4 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <p class="text-gray-500 font-bold">Choose or drop an image</p>
+                <input type="file" id="fileInput" class="hidden" accept="image/*">
+            </div>
+
+            <div id="previewBox" class="hidden bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm">
+                <label class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 block">Preview</label>
+                <img id="imgPreview" class="max-h-48 mx-auto rounded-lg shadow-md">
+                <p id="imgInfo" class="text-center mt-4 text-xs font-bold text-emerald-600"></p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[2rem] p-8 border border-gray-100 shadow-xl space-y-6">
+            <div>
+                <div class="flex justify-between items-end mb-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase">Base64 string</label>
+                    <button onclick="copyContent('base64Output')" class="text-xs text-emerald-600 font-bold hover:underline">Copy all</button>
+                </div>
+                <textarea id="base64Output" class="w-full h-24 p-4 bg-gray-50 border rounded-xl mono text-xs outline-none focus:ring-2 focus:ring-emerald-500" readonly></textarea>
+            </div>
+
+            <div>
+                <div class="flex justify-between items-end mb-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase">HTML tag</label>
+                    <button onclick="copyContent('htmlOutput')" class="text-xs text-emerald-600 font-bold hover:underline">Copy </button>
+                </div>
+                <textarea id="htmlOutput" class="w-full h-20 p-4 bg-gray-50 border rounded-xl mono text-xs outline-none focus:ring-2 focus:ring-emerald-500" readonly></textarea>
+            </div>
+
+            <div>
+                <div class="flex justify-between items-end mb-2">
+                    <label class="text-xs font-bold text-gray-400 uppercase">CSS background</label>
+                    <button onclick="copyContent('cssOutput')" class="text-xs text-emerald-600 font-bold hover:underline">Copy </button>
+                </div>
+                <textarea id="cssOutput" class="w-full h-20 p-4 bg-gray-50 border rounded-xl mono text-xs outline-none focus:ring-2 focus:ring-emerald-500" readonly></textarea>
+            </div>
+        </div>
+    </main>
+    <aside class="ad-space" aria-label="Advertisement"></aside>
+
+    <article class="bg-white"><h2>Usage tips</h2><p>Select an image and copy its data URL or the corresponding HTML or CSS snippet. Small icons are a good fit because encoding increases the data size.</p></article>
+    <section class="related"><h2>Related tools</h2><a href="text-base64.html">Base64 Text Converter</a><a href="image-convert.html">Image Converter</a><a href="image-compressor.html">Image Compressor</a></section>
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const imgPreview = document.getElementById('imgPreview');
+    const previewBox = document.getElementById('previewBox');
+    const imgInfo = document.getElementById('imgInfo');
+
+    dropZone.onclick = () => fileInput.click();
+
+    fileInput.onchange = (e) => handleFile(e.target.files[0]);
+
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('border-emerald-500'); };
+    dropZone.ondragleave = () => dropZone.classList.remove('border-emerald-500');
+    dropZone.ondrop = (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-emerald-500');
+        handleFile(e.dataTransfer.files[0]);
+    };
+
+    function handleFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const b64 = e.target.result;
+            imgPreview.src = b64;
+            previewBox.classList.remove('hidden');
+            imgInfo.textContent = `${file.name} | ${(file.size/1024).toFixed(2)} KB`;
+
+            document.getElementById('base64Output').value = b64;
+            document.getElementById('htmlOutput').value = `<img src="${b64}" alt="${file.name}">`;
+            document.getElementById('cssOutput').value = `background-image: url("${b64}");`;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function copyContent(id) {
+        const val = document.getElementById(id).value;
+        if(!val) return;
+        await navigator.clipboard.writeText(val);
+        alert('Copied to clipboard');
+    }
+</script>
+</body>
+</html>

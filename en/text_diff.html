@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../ui/utilities.css">
+    <link rel="stylesheet" href="../ui/font.css">
+    <script src="../ui/diff.min.js"></script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+            -webkit-overflow-scrolling: touch; /* 核心：开启 iOS 的弹性滚动 */
+        }
+        /* 核心：保证底层的高亮层和顶层的输入框文字排版绝对一致 */
+        .sync-text {
+            font-family: 'JetBrains Mono', 'Courier New', Courier, monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            tab-size: 4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        /* 自定义滚动条 */
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+    <link rel="stylesheet" href="../ui/site.css">
+
+    <title>Text Diff Online - FreeTools</title>
+    <meta name="description" content="Paste the original in A and the revised version in B. Red marks removed text and green marks additions. Swap the panes to reverse the comparison.">
+    <link rel="canonical" href="https://freetools.best/en/text_diff.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://freetools.best/text_diff.html">
+    <link rel="alternate" hreflang="en" href="https://freetools.best/en/text_diff.html">
+    <link rel="alternate" hreflang="x-default" href="https://freetools.best/text_diff.html">
+    <meta property="og:title" content="Text Diff Online">
+    <meta property="og:description" content="Paste the original in A and the revised version in B. Red marks removed text and green marks additions. Swap the panes to reverse the comparison.">
+    <meta property="og:url" content="https://freetools.best/en/text_diff.html">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Text Diff", "url": "https://freetools.best/en/text_diff.html", "description": "Paste the original in A and the revised version in B. Red marks removed text and green marks additions. Swap the panes to reverse the comparison.", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body data-page="text_diff" class="min-h-screen">
+
+<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="../text_diff.html">中文</a></div>
+<script defer src="nav.js"></script>
+
+<div class="max-w-full mx-auto px-4 sm:px-6 pt-2" id="main-wrapper">
+
+    <header class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
+        <div class="flex items-center gap-4">
+            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2"> Text Diff
+            </h1>
+            <button onclick="swapText()" class="px-4 py-1.5 bg-indigo-100 text-indigo-700 hover:bg-indigo-200 hover:text-indigo-800 font-bold rounded-lg transition-colors flex items-center gap-2 shadow-sm text-sm" title="Swap text panes">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                Swap
+            </button>
+        </div>
+        <div class="flex gap-4">
+            <span class="text-xs bg-red-100 text-red-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-red-200">A · Removed</span>
+            <span class="text-xs bg-green-100 text-green-700 px-3 py-1.5 rounded-full font-bold shadow-sm border border-green-200">B · Added or changed</span>
+        </div>
+    </header>
+
+    <main class="grid grid-cols-1 xl:grid-cols-2 gap-4 h-[calc(100vh-140px)] min-h-[500px] pb-4">
+
+        <section class="bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
+            <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+                <span class="font-extrabold text-gray-700">Text A (original)</span>
+                <button onclick="clearText('A')" class="px-3 py-1 text-sm text-gray-500 hover:bg-red-50 hover:text-red-600 font-semibold rounded transition-colors">Clear</button>
+            </div>
+
+            <div class="relative flex-1 bg-white overflow-hidden group">
+                <pre id="diffA" class="sync-text absolute inset-0 w-full h-full p-4 m-0 overflow-hidden text-transparent pointer-events-none z-0"></pre>
+                <textarea id="textA" aria-label="Text A" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="Paste the original text…"></textarea>
+            </div>
+
+            <div class="bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-400 border-t border-gray-200 flex justify-between">
+                <span id="charCountA">0 characters</span>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-lg border border-gray-200 flex flex-col overflow-hidden">
+            <div class="bg-gray-50 px-4 py-3 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+                <span class="font-extrabold text-gray-700">Text B (new)</span>
+                <button onclick="clearText('B')" class="px-3 py-1 text-sm text-gray-500 hover:bg-red-50 hover:text-red-600 font-semibold rounded transition-colors">Clear</button>
+            </div>
+
+            <div class="relative flex-1 bg-white overflow-hidden group">
+                <pre id="diffB" class="sync-text absolute inset-0 w-full h-full p-4 m-0 overflow-hidden text-transparent pointer-events-none z-0"></pre>
+                <textarea id="textB" aria-label="Text B" class="sync-text absolute inset-0 w-full h-full p-4 m-0 bg-transparent text-gray-800 caret-black outline-none resize-none custom-scrollbar z-10 border-none" spellcheck="false" placeholder="Paste the revised text…"></textarea>
+            </div>
+
+            <div class="bg-gray-50 px-4 py-1.5 text-xs font-semibold text-gray-400 border-t border-gray-200 flex justify-between">
+                <span id="charCountB">0 characters</span>
+            </div>
+        </section>
+    </main>
+    <aside class="ad-space" aria-label="Advertisement"></aside>
+
+
+    <article class="bg-white"><h2>Usage tips</h2><p>Paste the original in A and the revised version in B. Red marks removed text and green marks additions. Swap the panes to reverse the comparison.</p></article>
+    <section class="related"><h2>Related tools</h2><a href="word-count.html">Word Counter</a><a href="remove-duplicates.html">Remove Duplicate Lines</a><a href="json.html">JSON Formatter & Diff</a></section>
+</div>
+
+<script>
+    const els = {
+        A: {
+            input: document.getElementById('textA'),
+            diff: document.getElementById('diffA'),
+            count: document.getElementById('charCountA')
+        },
+        B: {
+            input: document.getElementById('textB'),
+            diff: document.getElementById('diffB'),
+            count: document.getElementById('charCountB')
+        }
+    };
+
+    function escapeHtml(unsafe) {
+        return unsafe
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function clearText(panel) {
+        els[panel].input.value = '';
+        performDiff();
+        els[panel].input.focus();
+    }
+
+    function swapText() {
+        const temp = els.A.input.value;
+        els.A.input.value = els.B.input.value;
+        els.B.input.value = temp;
+        performDiff();
+    }
+
+    function performDiff() {
+        const valA = els.A.input.value;
+        const valB = els.B.input.value;
+
+        els.A.count.textContent = `${valA.length} characters`;
+        els.B.count.textContent = `${valB.length} characters`;
+
+        if (!valA && !valB) {
+            els.A.diff.innerHTML = '';
+            els.B.diff.innerHTML = '';
+            return;
+        }
+
+        const diffs = Diff.diffWordsWithSpace(valA, valB);
+
+        let htmlA = '';
+        let htmlB = '';
+
+        diffs.forEach((part) => {
+            const safeVal = escapeHtml(part.value);
+
+            if (part.added) {
+
+                htmlB += `<span class="bg-green-200/80 rounded-sm">${safeVal}</span>`;
+            } else if (part.removed) {
+
+                htmlA += `<span class="bg-red-200/80 rounded-sm">${safeVal}</span>`;
+            } else {
+
+                htmlA += `<span>${safeVal}</span>`;
+                htmlB += `<span>${safeVal}</span>`;
+            }
+        });
+
+        els.A.diff.innerHTML = htmlA;
+        els.B.diff.innerHTML = htmlB;
+    }
+
+    ['A', 'B'].forEach(panel => {
+        const textarea = els[panel].input;
+        const pre = els[panel].diff;
+
+        textarea.addEventListener('input', performDiff);
+
+        textarea.addEventListener('scroll', function() {
+            pre.scrollTop = this.scrollTop;
+            pre.scrollLeft = this.scrollLeft;
+        });
+
+        textarea.addEventListener('keydown', function(e) {
+            if (e.key == 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 4;
+                performDiff();
+            }
+        });
+    });
+
+    performDiff();
+</script>
+
+</body>
+</html>

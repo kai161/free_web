@@ -63,3 +63,12 @@
  .toolbar label:has(select) {grid-column:1/-1;justify-content:space-between}
  .toolbar label select {width:62%}
 }
+
+.workspace #work:has(#answer) .toolbar {justify-content:flex-start;gap:16px}
+#work:has(#answer) .toolbar label {flex:1;min-width:130px;white-space:normal;display:block}
+#work:has(#answer) label input:not([type=checkbox]) {width:100%;display:block;border:1px solid var(--line);padding:10px;border-radius:8px;font-weight:400;margin-top:8px}
+#work:has(#answer) select {width:100%;margin-top:8px}
+#work:has(#answer) .toolbar {margin:10px 0 16px}
+#work:has(#answer) textarea {height:22vh;min-height:130px}
+#work #answer {display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0;background:var(--paper);padding:18px;border-radius:10px}
+#work output#answer {font-size:clamp(20px,4vw,32px);font-weight:600}

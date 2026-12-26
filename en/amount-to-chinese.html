@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../ui/utilities.css">
+    <link rel="stylesheet" href="../ui/font.css">
+    <style>
+        .font-kai { font-family: 'Zhi+Mang+Xing', serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+    <link rel="stylesheet" href="../ui/site.css">
+    <link rel="icon" href="/favicon.svg">
+
+    <title>RMB Amount in Words Online - FreeTools</title>
+    <meta name="description" content="Convert a numeric amount to formal Chinese financial characters.">
+    <link rel="canonical" href="https://freetools.best/en/amount-to-chinese.html">
+    <link rel="alternate" hreflang="zh-CN" href="https://freetools.best/amount-to-chinese.html">
+    <link rel="alternate" hreflang="en" href="https://freetools.best/en/amount-to-chinese.html">
+    <link rel="alternate" hreflang="x-default" href="https://freetools.best/amount-to-chinese.html">
+    <meta property="og:title" content="RMB Amount in Words Online">
+    <meta property="og:description" content="Convert a numeric amount to formal Chinese financial characters.">
+    <meta property="og:url" content="https://freetools.best/en/amount-to-chinese.html">
+    <meta property="og:type" content="website">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "RMB Amount in Words", "url": "https://freetools.best/en/amount-to-chinese.html", "description": "Convert a numeric amount to formal Chinese financial characters.", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body data-page="amount-to-chinese" class="min-h-screen pb-12">
+
+<div id="nav-placeholder"><a class="language" lang="zh-CN" hreflang="zh-CN" href="../amount-to-chinese.html">中文</a></div>
+<script defer src="nav.js"></script>
+
+<div class="max-w-4xl mx-auto px-4 pt-8">
+    <header class="text-center mb-10">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-4 tracking-tight">RMB Amount in Words</h1>
+        <p class="text-gray-500">Convert a numeric amount to formal Chinese financial characters.</p>
+    </header>
+
+    <main class="space-y-6">
+        <div class="bg-white rounded-[2.5rem] shadow-xl shadow-gray-200/50 border border-gray-100 p-8 md:p-12">
+            <div class="space-y-8">
+                <div class="relative">
+                    <label class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 block">Amount in yuan (¥)</label>
+                    <input type="text" id="numInput" aria-label="Amount"
+                           class="w-full text-4xl font-bold text-amber-600 bg-transparent border-b-2 border-gray-100 focus:border-amber-400 outline-none pb-4 transition-colors placeholder:text-gray-200"
+                           placeholder="0.00" autocomplete="off">
+                    <div id="formattedHint" class="absolute right-0 bottom-6 text-sm text-gray-400 font-mono italic"></div>
+                </div>
+
+                <div class="bg-amber-50/50 rounded-3xl p-8 border border-amber-100/50 relative group">
+                    <label class="text-xs font-bold text-amber-400 uppercase tracking-widest mb-4 block">Chinese financial notation</label>
+                    <div id="resultText" class="text-2xl md:text-3xl font-bold text-gray-800 break-all leading-relaxed min-h-[3rem]">
+                        零元整
+                    </div>
+                    <button onclick="copyResult()" class="mt-6 flex items-center gap-2 px-6 py-2.5 bg-white text-amber-600 border border-amber-200 rounded-xl font-bold hover:bg-amber-600 hover:text-white transition-all active:scale-95 shadow-sm">
+                        Copy result
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+                <h4 class="text-gray-400 text-xs font-bold mb-4 uppercase">Numerals</h4>
+                <div class="grid grid-cols-5 gap-2 text-center text-sm font-bold text-gray-600">
+                    <div class="p-2 bg-gray-50 rounded-lg">1<br><span class="text-amber-600">壹</span></div>
+                    <div class="p-2 bg-gray-50 rounded-lg">2<br><span class="text-amber-600">贰</span></div>
+                    <div class="p-2 bg-gray-50 rounded-lg">3<br><span class="text-amber-600">叁</span></div>
+                    <div class="p-2 bg-gray-50 rounded-lg">4<br><span class="text-amber-600">肆</span></div>
+                    <div class="p-2 bg-gray-50 rounded-lg">5<br><span class="text-amber-600">伍</span></div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+                <h4 class="text-gray-400 text-xs font-bold mb-4 uppercase">Place values</h4>
+                <div class="grid grid-cols-4 gap-2 text-center text-sm font-bold text-gray-600">
+                    <div class="p-2 bg-gray-50 rounded-lg">十<br><span class="text-blue-600">拾</span></div>
+                    <div class="p-2 bg-gray-50 rounded-lg">百<br><span class="text-blue-600">佰</span></div>
+                    <div class="p-2 bg-gray-50 rounded-lg">千<br><span class="text-blue-600">仟</span></div>
+                    <div class="p-2 bg-gray-50 rounded-lg">万<br><span class="text-blue-600">万</span></div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center justify-center">
+                <div class="text-center">
+                    <div class="text-3xl mb-1"></div>
+                    <p class="text-xs text-gray-400 font-bold">Chinese<br>financial notation</p>
+                </div>
+            </div>
+        </div>
+
+
+    <article class="bg-white"><h2>Usage tips</h2><p>Enter the amount in yuan. The result uses formal Chinese financial numerals, including jiao and fen for the fractional part. Verify the amount before copying it.</p></article>
+    <section class="related"><h2>Related tools</h2><a href="word-count.html">Word Counter</a><a href="remove-duplicates.html">Remove Duplicate Lines</a></section>
+    </main>
+    <aside class="ad-space" aria-label="Advertisement"></aside>
+</div>
+
+<script>
+    const input = document.getElementById('numInput');
+    const result = document.getElementById('resultText');
+    const hint = document.getElementById('formattedHint');
+
+    input.addEventListener('input', (e) => {
+
+        let val = e.target.value.replace(/[^\d.]/g, "");
+
+        const parts = val.split(".");
+        if (parts.length > 2) val = parts[0] + "." + parts.slice(1).join("");
+
+        input.value = val;
+
+        if (val) {
+
+            hint.textContent = "¥ " + parseFloat(val).toLocaleString('en-US', {minimumFractionDigits: 2});
+            result.textContent = numberToChinese(val);
+        } else {
+            hint.textContent = "";
+            result.textContent = "零元整";
+        }
+    });
+
+    function numberToChinese(n) {
+        if (parseFloat(n) === 0) return "零元整";
+        let fraction = ['角', '分'];
+        let digit = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+        let unit = [['元', '万', '亿'], ['', '拾', '佰', '仟']];
+        let n_num = parseFloat(n);
+        let head = n_num < 0 ? '欠' : '';
+        n_num = Math.abs(n_num);
+        let s = '';
+        for (let i = 0; i < fraction.length; i++) {
+            s += (digit[Math.floor(Math.round(n_num * 100) / 10 * Math.pow(10, i)) % 10] + fraction[i]).replace(/零./, '');
+        }
+        s = s || '整';
+        n_num = Math.floor(n_num);
+        for (let i = 0; i < unit[0].length && n_num > 0; i++) {
+            let p = '';
+            for (let j = 0; j < unit[1].length && n_num > 0; j++) {
+                p = digit[n_num % 10] + unit[1][j] + p;
+                n_num = Math.floor(n_num / 10);
+            }
+            s = p.replace(/(零.)*零$/, '').replace(/^$/, '零') + unit[0][i] + s;
+        }
+        return head + s.replace(/(零.)*零元/, '元').replace(/(零.)+/g, '零').replace(/^整$/, '零元整');
+    }
+
+    async function copyResult() {
+        const text = result.textContent.trim();
+        await navigator.clipboard.writeText(text);
+        alert("Amount copied!");
+    }
+</script>
+</body>
+</html>

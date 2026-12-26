@@ -14,6 +14,7 @@
     const historyIcon = svg('M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2');
     const box = svg('M8 8V4h8v4M2 9q0-1 1-1h18q1 0 1 1v10q0 1-1 1H3q-1 0-1-1zM2 13h20M11 12h2v3h-2z');
     const nav = document.getElementById('nav-placeholder');
+    const switcher = nav.querySelector('[hreflang]');
     nav.innerHTML = `<nav aria-label="主导航">
         <a class="brand" href="index.html"><span>${box}</span>FreeTools</a>
         <a href="index.html" data-view="all">工具目录</a>
@@ -21,6 +22,15 @@
         <a href="index.html#recent" data-view="recent">${historyIcon}最近使用</a>
         <span class="privacy">${svg('M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6')}本地处理</span>
     </nav>`;
+    if (switcher) {
+        nav.firstElementChild.append(switcher);
+        const language = switcher.hreflang.split('-')[0];
+        if (home && language === 'zh') switcher.href += '?lang=zh';
+        switcher.onclick = () => {
+            try { localStorage.setItem('squeeze_lang', language); } catch {}
+            switcher.hash = location.hash;
+        };
+    }
 
     const read = key => {
         try {
@@ -76,7 +86,7 @@
     const empty = document.getElementById('empty');
     const entries = [...document.querySelectorAll('.entry')];
     entries.forEach(entry => {
-        entry.id = entry.querySelector('a').getAttribute('href').split('.')[0];
+        entry.id = entry.querySelector('a').getAttribute('href').split('.')[0].replace(/^image-compressor$/, 'zh');
         entry.append(bookmark(entry.id, entry.querySelector('strong').textContent));
     });
     const category = document.getElementById('category');
