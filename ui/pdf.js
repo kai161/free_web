@@ -1,5 +1,5 @@
 (() => {
-    const {byId,main,tool,upload,status,download} = toolUI;
+    const {byId,main,tool,upload,status,download,pageList} = toolUI;
     const images = tool === 'image-to-pdf', split = tool === 'pdf-split';
     const files = [];
     const action = images ? '生成 PDF' : split ? '提取页面' : '合并 PDF';
@@ -80,17 +80,6 @@
             } catch { status('无法打开文件，请选择未加密的有效 PDF。',true); }
             finally { busy(false); }
         });
-    function pageList(text,total) {
-        const pages=[];
-        for (const part of text.split(/[,，]/)) {
-            const match=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-            if (!match) return null;
-            const from=Number(match[1]),to=Number(match[2]||match[1]);
-            if (from<1 || from>to || to>total || pages.length+to-from+1>10000) return null;
-            for (let i=from;i<=to;i++) pages.push(i-1);
-        }
-        return pages;
-    }
     create.onclick=async()=>{
         const indices=split && pageList(byId('pages').value,source.getPageCount());
         if (split&&!indices) return status('请检查页码和范围，单次最多提取 10000 页。',true);

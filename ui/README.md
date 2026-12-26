@@ -13,6 +13,24 @@
 "@tailwind base;@tailwind utilities;" | npx.cmd --yes tailwindcss@3.4.17 -i - --content "./*.html" --minify -o ui/utilities.css
 ```
 
+## PDF 转图片
+
+页面使用 PDF.js 6.5.438。选择文档后才加载 `ui/pdfjs/` 中的解析器，按需加载 CMap、标准字体和扫描图解码器。HTTP 环境通过 Web Worker 解析文件，直接打开本地 HTML 时在主线程解析。ZIP 导出使用 fflate 0.8.3。第三方许可随资源保存在同一目录。
+
+逐页转换时，每张图片的最长边限制为 8192 像素，总像素不超过 1600 万。单批最多 10000 页，输出图片累计最多 256 MiB。超过限制时可下载已完成的页面，降低分辨率或分段继续。
+
+仓库包含运行所需的静态资源，正常部署无需 npm。仅在更新依赖或运行浏览器测试时，才需要在项目根目录执行以下 PowerShell 命令。
+
+```powershell
+npm.cmd install --prefix .taste-skill/pdf-dev --ignore-scripts --no-fund --no-audit pdfjs-dist@6.5.438 fflate@0.8.3 esbuild@0.28.2 playwright-core@1.56.1
+$env:NODE_PATH = (Resolve-Path .taste-skill/pdf-dev/node_modules).Path
+node scripts/build-pdf-assets.cjs $env:NODE_PATH
+node .taste-skill/pdf-dev/node_modules/playwright-core/cli.js install chromium
+node scripts/test-pdf-to-image.cjs
+```
+
+测试使用临时回环 HTTP 服务和本地文件两种模式，生成三页 PDF，校验像素、旋转、页码、下载格式、ZIP 内容、错误恢复、取消操作及响应式布局。
+
 ## Google 收录准备
 
 在根目录运行 `python generate_sitemap.py` 生成主站地图，然后运行 `python check_search.py` 本地检查标题、描述、规范链接、结构化数据语法及站内链接。

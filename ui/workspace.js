@@ -36,5 +36,18 @@ const toolUI = (() => {
         a.click();
         setTimeout(() => URL.revokeObjectURL(url),60000);
     }
-    return {byId, main, tool, upload, status, download};
+    // Both PDF tools display page numbers starting at 1. Return zero-based
+    // indices in the user's order so PDF splitting can repeat pages.
+    function pageList(text, total) {
+        const pages = [];
+        for (const part of text.split(/[,，]/)) {
+            const match = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+            if (!match) return null;
+            const from = Number(match[1]), to = Number(match[2] || match[1]);
+            if (from < 1 || from > to || to > total || pages.length + to - from + 1 > 10000) return null;
+            for (let i = from; i <= to; i++) pages.push(i - 1);
+        }
+        return pages;
+    }
+    return {byId, main, tool, upload, status, download, pageList};
 })();

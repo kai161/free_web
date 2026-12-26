@@ -59,7 +59,7 @@
         const title = document.querySelector('h1');
         title.append(bookmark(page, title.textContent.trim()));
         const zone = document.getElementById('dropZone');
-        if (zone) {
+        if (zone && zone.tagName !== 'BUTTON') {
             zone.tabIndex = 0;
             zone.setAttribute('role', 'button');
             zone.onkeydown = e => {
