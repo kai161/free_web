@@ -22,7 +22,9 @@ class Page(HTMLParser):
         self.url = url
         self.alternates = {}
         self.title = ''
+        self.language = None
         self.metadata = {}
+        self.social = {}
         self.schemas = []
         self.links = set()
         self.canonical = []
@@ -33,7 +35,11 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
-        if tag == 'link' and fields.get('rel') == 'canonical':
+        if tag == 'html':
+            self.language = fields.get('lang')
+        elif tag == 'meta' and 'property' in fields:
+            self.social[fields['property']] = fields.get('content', '')
+        elif tag == 'link' and fields.get('rel') == 'canonical':
             self.canonical.append(fields['href'])
         elif tag == 'link' and fields.get('rel') == 'alternate':
             self.alternates[fields['hreflang']] = fields['href']
@@ -79,8 +85,13 @@ def validate():
         descriptions.add(desc)
         if page.canonical != [url] or page.headings != 1 or 'noindex' in page.metadata.get('robots', '').lower():
             raise ValueError('Check canonical, H1 and robots at ' + url)
-        home = BASE + 'en/' if url.startswith(BASE + 'en/') else BASE
-        language = 'en' if home != BASE else 'zh-CN'
+        language = next((lang for lang in ('en','es','pt') if url.startswith(BASE+lang+'/')), 'zh-CN')
+        home = BASE if language == 'zh-CN' else BASE+language+'/'
+        if page.language != language:
+            raise ValueError('Wrong HTML language at ' + url)
+        if (page.social.get('og:url') != url or not page.social.get('og:title')
+                or not page.social.get('og:description') or page.social.get('og:type') != 'website'):
+            raise ValueError('Check Open Graph metadata at ' + url)
         kind = 'WebSite' if url == home else 'WebApplication'
         if not any(item.get('@type') == kind and item.get('url') == url
                    and item.get('inLanguage') == language for item in page.schemas):
@@ -90,7 +101,12 @@ def validate():
         slug = url[len(home):]
         zh = BASE + ('zh.html' if slug == 'image-compressor.html' else slug)
         en = BASE + 'en/' + ('image-compressor.html' if slug == 'zh.html' else slug)
-        if page.alternates != {'zh-CN': zh, 'en': en, 'x-default': zh} or not {zh, en} <= pages.keys():
+        expected = {'zh-CN':zh, 'en':en, 'x-default':zh}
+        for lang in ('es','pt'):
+            localized = BASE+lang+'/'+slug
+            if localized in pages:
+                expected[lang] = localized
+        if page.alternates != expected or not {zh, en} <= pages.keys():
             raise ValueError('Broken language pair at ' + url)
         for link in page.links:
             if link.startswith(BASE) and link.endswith('.html') and link not in pages and link.removesuffix('index.html') not in pages:

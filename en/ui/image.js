@@ -1,6 +1,31 @@
 (() => {
     const {byId,main,tool,upload,status,download} = toolUI;
     const resize = tool === 'image-resize', crop = tool === 'image-crop';
+    const heic = tool === 'heic-to-jpg';
+    let heif;
+    async function decodeHeic(file) {
+        await toolUI.loadScript('libheif-bundle.js');
+        heif ??= window.libheif();
+        const decoder = new heif.HeifDecoder();
+        let frames = [];
+        try {
+            frames = decoder.decode(new Uint8Array(await file.arrayBuffer()));
+            const frame = frames[0];
+            const width = frame.get_width(), height = frame.get_height();
+            if (width*height>50000000 || Math.max(width,height)>16384) throw new RangeError();
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            const data = ctx.createImageData(width,height);
+            await new Promise((resolve,reject)=>frame.display(data, pixels=>pixels ? resolve() : reject()));
+            ctx.putImageData(data,0,0);
+            return canvas;
+        } finally {
+            frames.forEach(frame=>frame.free());
+            if (decoder.decoder) heif.heif_context_free(decoder.decoder);
+        }
+    }
     const controls = resize ? `
         <label>Width (px)<input id="w" type="number" min="1" max="16384"></label>
         <label>Height (px)<input id="h" type="number" min="1" max="16384"></label>
@@ -18,18 +43,27 @@
         </div></div><p id="notice" role="status"></p>`;
     const button = byId('export'), preview = byId('result');
     let original, fileName, blob, sequence=0, previewURL, timeout;
-    upload('image/jpeg,image/png,image/webp','Choose image','or drop a JPG, PNG or WebP file here',false,async files => {
+    if (heic) byId('format').parentElement.hidden = true;
+    upload(heic?'.heic,.heif,image/heic,image/heif':'image/jpeg,image/png,image/webp','Choose image',
+        heic?'HEIC / HEIF · 32 MiB':'or drop a JPG, PNG or WebP file here',false,async files => {
         const file = files[0];
-        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return status('Choose a JPG, PNG or WebP file.',true);
-        const url = URL.createObjectURL(file);
+        if (heic && (files.length!==1 || !/\.hei[cf]$/i.test(file.name) || file.size>32*1024*1024))
+            return status('HEIC / HEIF · 1 × ≤ 32 MiB',true);
+        if (!heic && !/^image\/(png|jpeg|webp)$/.test(file.type)) return status('Choose a JPG, PNG or WebP file.',true);
+        const url = heic ? null : URL.createObjectURL(file);
         const image = new Image();
-        image.src = url;
+        if (url) image.src = url;
         byId('picker').disabled = true;
         try {
-            await image.decode();
-            original = image;
+            if (heic) {
+                status('Updating preview…');
+                original = await decodeHeic(file);
+            } else {
+                await image.decode();
+                original = image;
+            }
             fileName = file.name.replace(/\.[^.]+$/,'');
-            byId('original').textContent = 'Original ' + image.width + ' × ' + image.height + ' px';
+            byId('original').textContent = 'Original ' + original.width + ' × ' + original.height + ' px';
             if (resize) {
                 byId('w').value = image.width;
                 byId('h').value = image.height;
@@ -39,7 +73,7 @@
             byId('picker').classList.add('compact');
             refresh();
         } catch { status('Could not open the image. Check the file.',true); }
-        finally { URL.revokeObjectURL(url); byId('picker').disabled = false; }
+        finally { if (url) URL.revokeObjectURL(url); byId('picker').disabled = false; }
     });
     function refresh(event) {
         const id = ++sequence;
@@ -68,7 +102,7 @@
             byId('qualityLabel').hidden = format==='png';
             byId('qualityValue').value=byId('quality').value+'%';
         }
-        if (![w,h].every(v=>Number.isInteger(v)&&v>0&&v<=16384) || w*h>32000000) {
+        if (![w,h].every(v=>Number.isInteger(v)&&v>0&&v<=16384) || w*h>(heic?50000000:32000000)) {
             status('Use 1–16,384 pixels per side and up to 32 megapixels.',true);
             return;
         }

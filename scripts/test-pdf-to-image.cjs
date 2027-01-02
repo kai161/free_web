@@ -121,7 +121,7 @@ async function run(browser, url, file) {
 }
 
 (async () => {
-    const browser = await chromium.launch();
+    const browser = await chromium.launch({executablePath: process.env.CHROME_PATH});
     const server = staticFiles();
     try {
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

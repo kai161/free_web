@@ -6,7 +6,7 @@ BASE = "https://www.freetools.best/"
 
 
 def site_pages():
-    for folder in (ROOT, ROOT / 'en'):
+    for folder in (ROOT, ROOT / 'en', ROOT / 'es', ROOT / 'pt'):
         for page in sorted(folder.glob("*.html")):
             if page.name not in {"404.html", "nav.html"}:
                 path = page.relative_to(ROOT).as_posix()

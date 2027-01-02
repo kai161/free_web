@@ -129,7 +129,7 @@ const pdfRender = (() => {
 
     // Only one full-size canvas is live. PDF.js handles crop boxes, user
     // units and the page's intrinsic rotation when building the viewport.
-    async function render(doc, number, {cover, format, scale, signal}) {
+    async function render(doc, number, {cover, format, scale, signal, pdfQuality}) {
         const page = await doc.getPage(number);
         const canvas = cover || document.createElement('canvas');
         try {
@@ -158,7 +158,10 @@ const pdfRender = (() => {
             if (cover) return;
             signal.throwIfAborted();
             const type = format === 'png' ? 'image/png' : 'image/jpeg';
-            const encoded = await encode(canvas, type, 0.92);
+            const encoded = await encode(canvas, type, pdfQuality ?? 0.92);
+            if (pdfQuality !== undefined) {
+                return {blob:encoded, width:viewport.width/scale, height:viewport.height/scale};
+            }
             const blob = await setDensity(encoded, Math.round(scale * 72));
             const preview = thumbnail(canvas);
             try {

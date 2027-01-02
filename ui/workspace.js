@@ -2,6 +2,25 @@ const toolUI = (() => {
     const byId = id => document.getElementById(id);
     const main = byId('work');
     const tool = document.body.dataset.page;
+    function text(zh,en) {
+        if (document.documentElement.lang.startsWith('zh')) return zh;
+        const label = window.toolLabels?.[en.trim()];
+        return label ? label + (en.endsWith(' ') ? ' ' : '') : en;
+    }
+    const base = document.currentScript.src;
+    const scripts = new Map();
+    function loadScript(name) {
+        if (!scripts.has(name)) {
+            const script = document.createElement('script');
+            script.src = new URL(name, base);
+            scripts.set(name, new Promise((resolve,reject) => {
+                script.onload = resolve;
+                script.onerror = () => { scripts.delete(name); script.remove(); reject(new Error(name)); };
+                document.head.appendChild(script);
+            }));
+        }
+        return scripts.get(name);
+    }
     function upload(accept, title, hint, multiple, onFiles) {
         main.insertAdjacentHTML('afterbegin', `
             <button class="picker" id="picker">
@@ -49,5 +68,5 @@ const toolUI = (() => {
         }
         return pages;
     }
-    return {byId, main, tool, upload, status, download, pageList};
+    return {byId, main, tool, text, loadScript, upload, status, download, pageList};
 })();

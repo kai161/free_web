@@ -1,5 +1,6 @@
 """Generate static English pages from root HTML, preserving shared tool logic."""
 import json
+from locales import PAGES, build_locales
 import re
 from pathlib import Path
 
@@ -10,6 +11,15 @@ WORDS = json.loads((ROOT / 'scripts/en.json').read_text('utf8'))
 WORDS.update({'转换方式':'Mode','复制结果':'Copy result','复制':'Copy ','统计':'counts','当前北京时间：':'Local time: '})
 PATTERN = re.compile('|'.join(map(re.escape, sorted(WORDS, key=len, reverse=True))))
 GUIDES = {
+    'markdown-editor': 'Open a UTF-8 file or paste up to 200,000 characters. Raw HTML and image markup are shown as text to avoid loading outside content. Download your work before leaving. Drafts are not stored.',
+    'id-photo': 'At 300 pixels per inch, 35 × 45 mm gives 413 × 531 pixels and 2 × 2 inches gives 600 × 600. Set the print size manually. Check the issuing authority’s framing and background requirements.',
+    'background-remover': 'Start with a logo or product on a plain background. The initial sample comes from the top left. Increase tolerance for uneven colors. Edge selection protects enclosed areas. Complex scenes and hair may need manual editing.',
+    'random-name-picker': 'Blank lines and surrounding spaces are ignored. Identical entries count once. Add numbers to distinguish people with the same name. Each new draw starts with the full list.',
+    'json-to-yaml': 'Use strings for identifiers such as "0012". Arrays and nested objects are supported. Use unique keys because duplicate keys keep only the last value.',
+    'time-zone-converter': 'Choose a source city and a local time. A skipped time has no result. If clocks move back and a time occurs twice, choose the earlier or later occurrence. Rules come from your browser.',
+    'bulk-image-compressor': 'Use WebP to keep transparency. JPG uses a white background. The size limit only shrinks larger images. Numbered names keep duplicate filenames separate.',
+    'heic-to-jpg': 'Choose one HEIC or HEIF file. The first still image is exported without the motion clip or original camera metadata. Lower quality to reduce file size.',
+    'pdf-compress': 'Try Balanced for photos and High detail for small print. Keep the original for signatures, forms and links. Text PDFs may grow when rasterized.',
     'zh': 'Set a size limit in KB to adjust quality automatically. If the file is still too large, the tool reduces pixel dimensions. Choose Manual to keep the original dimensions.',
     'image-convert': 'Use PNG or WebP to preserve transparency. For JPG, transparent pixels are placed on a white background. Adjust quality to balance size and detail.',
     'image-resize': 'Lock the aspect ratio to calculate the second dimension automatically. Unlock it only when stretching the image is acceptable.',
@@ -33,9 +43,23 @@ GUIDES = {
     'audio': 'Play a note and choose the corresponding piano key. Use Replay to hear the same pitch again before trying another note.',
     'case-converter': 'Choose uppercase, lowercase or title case. Only English letters change. Title case capitalizes each word, so review acronyms separately.',
     'date-difference': 'The difference between two identical dates is zero days. Include both dates to count it as one day. Reversing the dates gives the same positive interval.',
+    'csv-json': 'Paste cells from Excel or import a UTF-8 file. Check the detected delimiter. Use unique, nonempty headers or turn off the header option. CSV values stay as strings, including leading zeros. For JSON, supply an array of objects. Missing and null values become empty cells. Nested values become JSON text. Quote long IDs to preserve precision. Only open trusted data in spreadsheets because some cells may run as formulas.',
     'unit-converter': 'Choose a measurement and set both units. For storage, one MB equals 1,000,000 bytes while one MiB equals 1,048,576 bytes. Results show up to 12 significant digits.',
     'uuid-generator': 'Enter a quantity from 1 to 1,000. Each line contains one UUID. Changing letter case or hyphens preserves the current identifiers.',
     'base64': 'Select an image and copy its data URL or the corresponding HTML or CSS snippet. Small icons are a good fit because encoding increases the data size.'
+}
+
+
+SEARCH_TITLES = {
+    'background-remover': 'Remove Solid Backgrounds Online – Transparent PNG',
+    'id-photo': 'ID Photo Maker – Crop 35 × 45 mm and 2 × 2 Photos',
+    'markdown-editor': 'Markdown Editor – Live Preview and HTML Export',
+    'pdf-compress': 'Compress PDF Online – Reduce Scanned PDF Size',
+    'heic-to-jpg': 'HEIC to JPG Converter for iPhone Photos',
+    'bulk-image-compressor': 'Bulk Image Compressor – JPG, PNG and WebP to ZIP',
+    'time-zone-converter': 'Time Zone Converter – World Meeting Planner',
+    'json-to-yaml': 'JSON to YAML Converter – Format and Download YAML',
+    'random-name-picker': 'Random Name Picker – Draw Multiple Winners',
 }
 
 
@@ -71,7 +95,12 @@ def build():
         slug = 'image-compressor.html' if page.stem=='zh' else page.name
         zh = BASE + ('' if home else page.name)
         en = BASE + 'en/' + ('' if home else slug)
-        alts = '\n'.join(f'    <link rel="alternate" hreflang="{lang}" href="{url}">' for lang,url in [('zh-CN',zh),('en',en),('x-default',zh)])
+        languages = {'zh-CN':zh, 'en':en}
+        if home or page.stem in PAGES:
+            for code in ('es','pt'):
+                languages[code] = BASE + code + '/' + ('' if home else slug)
+        languages['x-default'] = zh
+        alts = '\n'.join(f'    <link rel="alternate" hreflang="{lang}" href="{url}">' for lang,url in languages.items())
         zh_link = '../' if home else '../' + page.name
         en_link = 'en/' if home else 'en/' + slug
         src = page.read_text('utf8')
@@ -94,7 +123,7 @@ def build():
             desc='Free browser tools for images, PDFs, text, code and everyday calculations. Search by task and save your favorites.'
             title='Free Online Tools for Images, PDFs, Text and Code'
         else:
-            title=name.replace('&','&amp;')+' Online'
+            title=SEARCH_TITLES.get(page.stem, name.replace('&','&amp;')+' Online')
             desc=re.search(r'<header.*?<p[^>]*>(.*?)</p>',body,re.S)
             desc=re.sub('<.*?>','',desc[1]).strip() if desc else ''
             if len(desc)<54 or 'Loading' in desc: desc=GUIDES[page.stem]
@@ -108,7 +137,8 @@ def build():
             schema.update(applicationCategory='UtilitiesApplication',operatingSystem='Web',offers={'@type':'Offer','price':'0','priceCurrency':'USD'})
         head=src.split('</head>')[0]
         head=re.sub(r'<script type="application/ld\+json">.*?</script>|<script src="ui/language.js"></script>|<title>.*?</title>|<(?:meta (?:name="(?:description|keywords)"|property="og:[^"]+")|link rel="(?:alternate|canonical)")[^>]*>', '',head,flags=re.S)
-        head=head.replace('lang="zh-CN"','lang="en"').replace('href="ui/', 'href="../ui/').replace('src="ui/workspace.js"', 'src="../ui/workspace.js"').replace('src="ui/extra.js"','src="../ui/extra.js"').replace('src="ui/diff.min.js"','src="../ui/diff.min.js"').replace('src="ui/qrcode.min.js"','src="../ui/qrcode.min.js"')
+        head=head.replace('lang="zh-CN"','lang="en"').replace('href="ui/', 'href="../ui/')
+        head=re.sub(r'src="ui/(workspace|extra|photo-tools|markdown-editor|markdown-it\.min|csv-json|media-tools|list-tools|time-zone-converter|js-yaml\.min|diff\.min|qrcode\.min)\.js"',r'src="../ui/\1.js"',head)
         head=re.sub(r'\n\s*\n','\n',head)
         head+=f'''
     <title>{title} - FreeTools</title>
@@ -122,6 +152,8 @@ def build():
     <script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
 </head>'''
         (EN / slug).write_text(re.sub(r'[ \t]+$', '', head+body, flags=re.M),'utf8')
+
+    build_locales(BASE)
 
 
 if __name__=='__main__':

@@ -7,7 +7,13 @@
     <loc>https://www.freetools.best/audio.html</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/background-remover.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/base64.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/bulk-image-compressor.html</loc>
   </url>
   <url>
     <loc>https://www.freetools.best/case-converter.html</loc>
@@ -16,7 +22,16 @@
     <loc>https://www.freetools.best/code-formatter.html</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/csv-json.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/date-difference.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/heic-to-jpg.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/id-photo.html</loc>
   </url>
   <url>
     <loc>https://www.freetools.best/image-convert.html</loc>
@@ -34,10 +49,19 @@
     <loc>https://www.freetools.best/</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/json-to-yaml.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/json.html</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/markdown-editor.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/password.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pdf-compress.html</loc>
   </url>
   <url>
     <loc>https://www.freetools.best/pdf-merge.html</loc>
@@ -52,6 +76,9 @@
     <loc>https://www.freetools.best/qrcode.html</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/random-name-picker.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/remove-duplicates.html</loc>
   </url>
   <url>
@@ -59,6 +86,9 @@
   </url>
   <url>
     <loc>https://www.freetools.best/text_diff.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/time-zone-converter.html</loc>
   </url>
   <url>
     <loc>https://www.freetools.best/timer.html</loc>
@@ -88,7 +118,13 @@
     <loc>https://www.freetools.best/en/audio.html</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/en/background-remover.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/en/base64.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/en/bulk-image-compressor.html</loc>
   </url>
   <url>
     <loc>https://www.freetools.best/en/case-converter.html</loc>
@@ -97,7 +133,16 @@
     <loc>https://www.freetools.best/en/code-formatter.html</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/en/csv-json.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/en/date-difference.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/en/heic-to-jpg.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/en/id-photo.html</loc>
   </url>
   <url>
     <loc>https://www.freetools.best/en/image-compressor.html</loc>
@@ -118,10 +163,19 @@
     <loc>https://www.freetools.best/en/</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/en/json-to-yaml.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/en/json.html</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/en/markdown-editor.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/en/password.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/en/pdf-compress.html</loc>
   </url>
   <url>
     <loc>https://www.freetools.best/en/pdf-merge.html</loc>
@@ -136,6 +190,9 @@
     <loc>https://www.freetools.best/en/qrcode.html</loc>
   </url>
   <url>
+    <loc>https://www.freetools.best/en/random-name-picker.html</loc>
+  </url>
+  <url>
     <loc>https://www.freetools.best/en/remove-duplicates.html</loc>
   </url>
   <url>
@@ -143,6 +200,9 @@
   </url>
   <url>
     <loc>https://www.freetools.best/en/text_diff.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/en/time-zone-converter.html</loc>
   </url>
   <url>
     <loc>https://www.freetools.best/en/timer.html</loc>
@@ -161,5 +221,71 @@
   </url>
   <url>
     <loc>https://www.freetools.best/en/word-count.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/background-remover.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/bulk-image-compressor.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/csv-json.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/heic-to-jpg.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/id-photo.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/json-to-yaml.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/markdown-editor.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/pdf-compress.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/random-name-picker.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/es/time-zone-converter.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/background-remover.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/bulk-image-compressor.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/csv-json.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/heic-to-jpg.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/id-photo.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/json-to-yaml.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/markdown-editor.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/pdf-compress.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/random-name-picker.html</loc>
+  </url>
+  <url>
+    <loc>https://www.freetools.best/pt/time-zone-converter.html</loc>
   </url>
 </urlset>

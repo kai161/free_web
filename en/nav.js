@@ -22,7 +22,28 @@
         <a href="./#recent" data-view="recent">${historyIcon}Recent</a>
         <span class="privacy">${svg('M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6')}Local processing</span>
     </nav>`;
-    if (switcher) {
+    const editions = [...document.querySelectorAll('link[hreflang]:not([hreflang="x-default"])')];
+    if (editions.length>2) {
+        const names = {'zh-CN':'\u4e2d\u6587',en:'English',es:'Español',pt:'Português'};
+        const select = document.createElement('select');
+        select.className = 'language';
+        select.setAttribute('aria-label',{'zh-CN':'\u8bed\u8a00',en:'Language',es:'Idioma',pt:'Idioma'}[document.documentElement.lang]);
+        for (const link of editions) select.add(new Option(names[link.hreflang],link.hreflang));
+        select.value = document.documentElement.lang;
+        select.onchange = () => {
+            const code = select.value.split('-')[0];
+            const prefix = document.documentElement.lang === 'zh-CN' ? './' : '../';
+            const folder = code === 'zh' ? '' : code+'/';
+            const target = new URL(prefix+folder+(home ? '' : page+'.html'),location.href);
+            target.search = location.search;
+            if (home && code==='zh') target.searchParams.set('lang','zh');
+            else target.searchParams.delete('lang');
+            target.hash = location.hash;
+            try { localStorage.setItem('squeeze_lang',code); } catch {}
+            location.assign(target);
+        };
+        nav.firstElementChild.append(select);
+    } else if (switcher) {
         nav.firstElementChild.append(switcher);
         const language = switcher.hreflang.split('-')[0];
         if (home && language === 'zh') switcher.href += '?lang=zh';
